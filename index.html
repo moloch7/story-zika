@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>限動字卡</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="限動字卡">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6ecee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Iansui&family=Cactus+Classical+Serif&family=Chiron+Hei+HK:wght@400;700&family=Chiron+Sung+HK:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, handmade — a little daily ritual, like a note tucked into a knitting basket
+   IDEA: a yarn label: knitted-stitch texture band on top, the card sits on it like a sewn-on tag
+   PICTURE: the live story card, pinned at the top, on a backdrop you can switch (透明/淺/深/照片感)
+   COLOUR and TYPE: oat-pink wool ground, plum ink, raspberry yarn accent; LXGW WenKai TC for all headings + Noto Sans TC body
+   LAYOUT: phone: sticky preview + toolbar, icon tabs below; wide: preview left sticky, tabs right */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6ecee,#1b1217);--card:light-dark(#fffbfc,#261a20);--soft:light-dark(#f3e4e8,#31222a);
+ --ink:light-dark(#3a2230,#f4e7ec);--mute:light-dark(#8a6f7c,#b9a3ae);--line:light-dark(#ead7dd,#3d2b34);
+ --acc:light-dark(#b8466f,#f08fb2);--accSoft:light-dark(#f7dbe5,#4a2635);--accInk:light-dark(#fff,#1b1217);
+ --shadow:0 1px 2px rgba(80,30,50,.06),0 8px 24px rgba(80,30,50,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(3vw,12px) 120px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 6px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:34px;height:34px;flex:none}
+.top h1{font:700 24px/1.1 "LXGW WenKai TC",serif;margin:0;letter-spacing:.04em}
+.top p{margin:0;font:400 14px/1.3 "LXGW WenKai TC",serif;color:var(--mute)}
+.preview{position:relative;border-radius:24px;padding:16px;height:min(54vh,580px);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);transition:background .25s}
+.preview.checker{background:repeating-conic-gradient(light-dark(#efe3e7,#2a1d24) 0 25%,light-dark(#faf4f6,#221820) 0 50%) 0 0/18px 18px}
+.preview.light{background:#fbf7f4}
+.preview.dark{background:#1f1a1d}
+.preview.photo{background:radial-gradient(circle at 25% 30%,#f6c9a8 0,transparent 45%),radial-gradient(circle at 80% 75%,#9fb7c9 0,transparent 50%),radial-gradient(circle at 70% 20%,#e9a6b8 0,transparent 40%),linear-gradient(160deg,#c9a990,#7d8fa3)}
+.preview img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(60,20,40,.16))}
+.bd{display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none;min-height:44px}
+.bd button{width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.bd button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.seg{display:flex;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:3px;gap:2px}
+.seg button{border:0;min-width:44px;min-height:38px;padding:0 11px;font-size:15px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--accSoft);color:var(--acc)}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{background:var(--accSoft);color:var(--acc);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700;flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px light-dark(rgba(184,70,111,.3),rgba(0,0,0,.3))}
+.primary svg{width:18px;height:18px}
+.qbar{display:flex;gap:8px;align-items:flex-start;margin-top:10px}.qbar .quick{flex:1;margin-top:0}
+.copyfab{flex:none;min-height:44px;padding:0 14px 0 11px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border:0;background:var(--acc);color:var(--accInk);box-shadow:0 4px 12px rgba(80,30,50,.25)}
+.copyfab svg{width:16px;height:16px}
+.tools.one{flex-wrap:nowrap;gap:6px;justify-content:space-between}.tools.one .seg button{min-width:38px;padding:0 8px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick .seg button{min-width:40px;min-height:38px;padding:0 10px;font-size:14px;white-space:nowrap}
+.quick .seg.wide button:first-child{padding:0 12px}
+.quick .seg.wide{flex:1 1 100%}
+#tabSlot .tabs{margin:10px 0 0}
+.ai{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.morebtn{flex:none;min-height:44px;padding:0 12px 0 14px;display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.morebtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .2s}
+.morebtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.morebtn.on{color:var(--acc);border-color:var(--acc);background:var(--accSoft)}
+.morebox{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:8px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.morebox[hidden]{display:none}
+.mg{display:flex;align-items:center;gap:8px}.mg>span{font-size:13px;color:var(--mute);white-space:nowrap}
+.morebox .seg button{min-height:36px;min-width:40px;padding:0 10px;font-size:14px;white-space:nowrap}
+.morebox .bd{min-height:40px}
+.lbl{font-size:14px;color:var(--mute);flex:none}
+.seg.wide{flex:1}.seg.wide button{flex:1;padding:0 4px;font-size:14px;white-space:nowrap}.seg.wide button:first-child{flex:1.8}
+.toast{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#fff;pointer-events:none}.toast:not(:empty){display:inline-block;width:fit-content;background:rgba(58,34,48,.85);padding:7px 12px;border-radius:999px}
+.side{padding-top:14px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;border-radius:18px;background:var(--soft)}
+.tabs button{border:0;border-radius:14px;min-height:56px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;background:transparent;color:var(--mute)}
+.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--acc);box-shadow:var(--shadow);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+.panel h3{font:700 17px/1.3 "LXGW WenKai TC",serif;margin:20px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.panel h3 small{font:400 13px "Noto Sans TC",sans-serif;color:var(--mute)}
+.panel>h3:first-child{margin-top:0}
+.panel hr{border:0;border-top:1px dashed var(--line);margin:18px 0 0}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+textarea{min-height:104px;resize:vertical;font:400 18px/1.7 "LXGW WenKai TC",serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;font-size:15px;padding:0 14px}
+.list{display:grid;gap:8px;margin-top:10px}
+.list button{text-align:start;border-radius:16px;padding:12px 16px;line-height:1.55;white-space:pre-line;font:400 17px/1.55 "LXGW WenKai TC",serif;background:var(--bg);border-color:transparent}
+.list button:hover{border-color:var(--acc)}
+.row{display:flex;gap:12px;align-items:center;margin:8px 0}
+.row>span{font-size:14px;color:var(--mute);width:4.6em;flex:none}
+.row output{width:3.2em;text-align:right;font-size:13px;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--soft)}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(--soft)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--card);border:3px solid var(--acc);box-shadow:0 2px 6px rgba(80,30,50,.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--acc)}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.fonts button{min-height:76px;border-radius:16px;padding:8px 12px;text-align:start;line-height:1.25;background:var(--bg);border-color:transparent}
+.fonts b{display:block;font-size:22px;font-weight:400;color:var(--ink)}
+.fonts small{font-family:"Noto Sans TC",sans-serif;font-size:12px;color:var(--mute)}
+.fonts button[aria-pressed=true]{background:var(--accSoft);border-color:var(--acc)}
+.sw{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,32px);grid-auto-columns:32px;gap:9px;overflow-x:auto;padding:6px 6px 8px;margin:0 -6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}.sw::-webkit-scrollbar{display:none}.sw[hidden],.grads[hidden]{display:none}.sw>*{flex:none}
+.grads{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,40px);grid-auto-columns:64px;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.grads::-webkit-scrollbar{display:none}
+.grads button{min-height:40px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw button{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.sw .clear{background:repeating-conic-gradient(#d9d2d5 0 25%,#fff 0 50%) 0 0/10px 10px}
+.sw label{position:relative;width:32px;height:32px;border-radius:50%;background:conic-gradient(#f66,#fc6,#6c6,#6cf,#96f,#f6c,#f66);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.presets button{border-radius:18px;min-height:76px;font-size:15px;line-height:1.3;border:0;padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.icons button{min-height:52px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--bg);border-color:transparent;font-size:13px;color:var(--mute)}
+.icons button[aria-pressed=true]{background:var(--accSoft);border-color:var(--acc);color:var(--acc)}
+.icons canvas{width:28px;height:28px}
+.tweak{position:sticky;bottom:0;margin:14px -18px -18px;padding:4px 18px 60px;box-shadow:0 -8px 12px -10px rgba(80,30,50,.2);background:var(--card);border-top:1px dashed var(--line);border-radius:0 0 22px 22px}
+.tweak .mg{margin-top:8px}.tweak .mg>span{width:2.4em;flex:none}.tweak .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tweak .chips::-webkit-scrollbar{display:none}.tweak .chips button{flex:none;min-height:36px;font-size:14px;padding:0 11px}
+.subtabs{display:flex;gap:6px;margin:-4px 0 14px;padding-bottom:12px;border-bottom:1px dashed var(--line);overflow-x:auto;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:none;min-height:36px;padding:0 14px;font-size:14px;background:var(--bg);border-color:transparent}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sub[hidden]{display:none}
+.sub>h3:first-child{margin-top:0}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+.credit{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
+@media(max-width:820px){.stage{padding:8px 0 6px;box-shadow:0 8px 12px -10px rgba(80,30,50,.25)}.top{display:none}.quick{flex-wrap:nowrap;gap:6px;margin:0;padding:0}.quick .seg button{min-width:34px;padding:0 7px}.morebtn{padding:0 8px 0 10px}.copyfab{padding:0 12px 0 10px}.qbar{margin-top:8px;align-items:center}.quick::-webkit-scrollbar{display:none}.quick .seg,.quick .seg.wide{flex:none}.tabs button{min-height:50px}.grid{grid-template-columns:minmax(0,1fr);gap:0}.preview{height:27vh;min-height:210px;border-radius:20px}.side{padding-top:6px}.top p{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="grid">
+  <section class="stage" aria-label="預覽">
+   <div class="top">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#f2b8ca"/><path d="M8 15c8 3 16 3 24 0M6 21c9 3 19 3 28 0M8 27c8 3 16 3 24 0M15 6c-3 9-3 19 0 28M25 6c3 9 3 19 0 28" fill="none" stroke="#b8466f" stroke-width="1.6" stroke-linecap="round"/><path d="M33 26c3 2 5 6 3 9" fill="none" stroke="#b8466f" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div><h1>限動字卡</h1><p>今天，想對自己說什麼？</p></div>
+   </div>
+   <div class="preview checker" id="pv"><img id="out" alt="字卡預覽">
+    <div class="toast" id="toast" role="status"></div>
+   </div>
+   <div class="qbar">
+   <div class="quick">
+    <div class="seg" id="qAlign" aria-label="對齊"></div>
+    <div class="seg"><button id="minus" aria-label="字變小">A−</button><button id="plus" aria-label="字變大">A＋</button></div>
+    <button class="morebtn" id="more" aria-expanded="false" aria-controls="morebox"><span id="moreTxt">更多</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+   </div>
+   <button class="copyfab" id="copyImg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>複製</button>
+   </div>
+   <div class="morebox" id="morebox" hidden>
+    <div class="mg"><span>版型</span><div class="seg" id="qMode"></div></div>
+    <div class="mg"><span>方向</span><div class="seg" id="qDir"></div></div>
+    <div class="mg"><span>預覽背景</span><div class="bd" id="bd"></div></div>
+   </div>
+   <div id="tabSlot"></div>
+  </section>
+
+  <section class="side" aria-label="設定">
+   <div class="tabs" id="tabs" role="tablist"></div>
+
+   <div class="panel" data-tab="文字">
+    <h3>寫下今天的一句話</h3>
+    <textarea id="txt" aria-label="輸入文字">用編織的紋路
+溫柔地陪伴自己</textarea>
+    <div class="tools"><button id="copyTxt">只複製文字</button><button id="clear">清空重寫</button><button id="dl" hidden>存成圖檔</button></div>
+    <hr>
+    <h3>想強調的字 <small>會換成另一個顏色</small></h3>
+    <input type="text" id="hw" placeholder="例如：溫柔 陪伴（多個詞用空格隔開）" aria-label="要換色的字">
+    <div class="sw" id="hl" style="margin-top:12px"></div>
+    <hr>
+    <h3>最近寫過 <small>點一下就能再用</small></h3>
+    <div class="list" id="recent"></div>
+    <p class="small" id="recentEmpty">每次按「複製圖片」，這句話就會收進這裡。</p>
+   </div>
+
+   <div class="panel" data-tab="靈感" hidden>
+    <h3>今天的心情是</h3>
+    <div class="chips" id="moods"></div>
+    <h3>有想放進去的詞嗎？ <small>可以不填</small></h3>
+    <div class="row" style="margin:0"><input type="text" id="kw" placeholder="例如：毛線、雨天、熱可可" aria-label="關鍵字"><button id="think" class="primary" style="flex:none">幫我想</button></div>
+    <div class="list" id="ideas"></div>
+    <p class="small" id="ideaNote">喜歡哪句就點它，會放進文字欄，再慢慢改成你的話。</p>
+   </div>
+
+   <div class="panel" data-tab="字型" hidden>
+    <div class="sub" data-sub="選字型">
+     <div class="fonts" id="fonts"></div>
+     <h3>粗細</h3><div class="chips" id="weight"></div>
+    </div>
+    <div class="sub" data-sub="大小與間距">
+     <div class="row"><span>字的大小</span><input type="range" id="size" min="36" max="160"><output id="sizeV"></output></div>
+     <div class="row"><span>行距</span><input type="range" id="lh" min="100" max="240"><output id="lhV"></output></div>
+     <div class="row"><span>字距</span><input type="range" id="ls" min="0" max="50"><output id="lsV"></output></div>
+     <div class="row"><span>四周留白</span><input type="range" id="pad" min="20" max="200"><output id="padV"></output></div>
+    </div>
+   </div>
+
+   <div class="panel" data-tab="顏色" hidden>
+    <div class="sub" data-sub="字色">
+     <h3>字的顏色 <small>左右滑看更多</small></h3><div class="sw" id="fg"></div>
+     <div class="row"><span>透明度</span><input type="range" id="fgA" min="10" max="100"><output id="fgAV"></output></div>
+     <h3>文字效果 <small>疊在照片上更清楚</small></h3><div class="chips" id="fx"></div>
+     <div class="sw" id="fxc" style="margin-top:10px"></div>
+    </div>
+    <div class="sub" data-sub="底色">
+     <h3>底色 <small>左右滑看更多</small></h3><div class="sw" id="bg"></div>
+     <div class="row"><span>透明度</span><input type="range" id="bgA" min="0" max="100"><output id="bgAV"></output></div>
+     <h3>底色怎麼鋪</h3><div class="chips" id="bgStyle"></div>
+    </div>
+    <div class="sub" data-sub="漸層花紋">
+     <h3>漸層色表 <small>點一下直接套用</small></h3><div class="grads" id="grads"></div>
+     <h3>底的花樣</h3><div class="chips" id="pat"></div>
+     <div id="bg2Box"><h3>第二個顏色</h3><div class="sw" id="bg2"></div></div>
+    </div>
+   </div>
+
+   <div class="panel" data-tab="裝飾" hidden>
+    <div class="sub" data-sub="邊角外框">
+     <h3>邊角形狀</h3><div class="chips" id="radQ"></div>
+     <div class="row"><span>細調圓角</span><input type="range" id="rad" min="0" max="100"><output id="radV"></output></div>
+     <h3>外框</h3><div class="chips" id="frame"></div>
+     <h3>框的顏色</h3><div class="sw" id="fc"></div>
+     <div class="row"><span>透明度</span><input type="range" id="fcA" min="10" max="100"><output id="fcAV"></output></div>
+    </div>
+    <div class="sub" data-sub="小圖案">
+     <div class="icons" id="ico"></div>
+     <div id="icoBox">
+      <h3>放在哪裡</h3><div class="chips" id="icoPos"></div>
+      <h3>圖案顏色</h3><div class="sw" id="icoC"></div>
+      <div class="row"><span>圖案大小</span><input type="range" id="icoS" min="40" max="200"><output id="icoSV"></output></div>
+     </div>
+    </div>
+    <div class="sub" data-sub="整張背景">
+     <p class="small" id="pageNote" style="margin-top:0">要先在「更多」選 9:16、4:5、1:1 或 16:9 版型，這裡才會用到。</p>
+     <div id="pageBox"><h3>整張的背景色</h3><div class="sw" id="page"></div><div class="chips" id="pageStyle" style="margin-top:12px"></div><h3>漸層色表</h3><div class="grads" id="pgrads"></div></div>
+    </div>
+   </div>
+
+   <div class="panel" data-tab="風格" hidden>
+    <h3>一鍵換風格 <small>套用後還能到「裝飾」「顏色」細調</small></h3>
+    <div class="presets" id="presets"></div>
+    <div class="tweak" id="tweak">
+     <div class="mg"><span>邊角</span><div class="chips" id="radQ2"></div></div>
+     <div class="mg"><span>外框</span><div class="chips" id="frame2"></div></div>
+    </div>
+    <hr>
+    <h3>我的收藏</h3>
+    <div class="tools" style="margin-top:0"><button id="fav">把現在的樣子收藏起來</button></div>
+    <div class="chips" id="favs" style="margin-top:10px"></div>
+    <p class="small">收藏只存在這支手機的瀏覽器裡。長按收藏可以刪除。</p>
+   </div>
+   <p class="credit">字型：霞鶩文楷、粉圓、芫荽、思源、仙人掌明體、昭源，皆採 SIL Open Font License</p>
+  </section>
+ </div>
+</div>
+
+<script>
+{
+const FONTS=[
+ {f:"LXGW WenKai TC",n:"霞鶩文楷",w:[400,700]},{f:"Huninn",n:"粉圓",w:[400]},{f:"Iansui",n:"芫荽",w:[400]},
+ {f:"Noto Sans TC",n:"思源黑體",w:[400,700,900]},{f:"Noto Serif TC",n:"思源宋體",w:[400,700,900]},
+ {f:"Cactus Classical Serif",n:"仙人掌明體",w:[400]},{f:"Chiron Hei HK",n:"昭源黑體",w:[400,700]},{f:"Chiron Sung HK",n:"昭源宋體",w:[400,700]}];
+const PAL=["#ffffff","#f5f1ec","#e8e2dc","#c9c0b8","#8c827b","#4a4245","#2b1a24","#000000",
+ "#fde2e4","#f7c6d4","#f08fb2","#e05a8a","#b8466f","#8e2c4f","#e8505b","#a4161a",
+ "#ffe8cc","#ffd59e","#f6b26b","#e9a23b","#f3a683","#d97941","#fff3b0","#f2d15c",
+ "#e5ede0","#c8dbbe","#9aae7c","#5c6b3a","#b5e3d8","#5fb3a1",
+ "#e4ecf5","#bcd4ea","#7aa0c4","#3d5a80","#1f3a5f","#e6dcf5","#c3b1e1","#8e72c7","#5b3f8c",
+ "#f2e3c6","#c79a6b","#7b5a46"];
+const GRADS=[["#fbc2eb","#a6c1ee"],["#ffecd2","#fcb69f"],["#f3a683","#c56cf0"],["#a1c4fd","#c2e9fb"],["#fddb92","#d1fdff"],["#d4fc79","#96e6a1"],["#ff9a9e","#fecfef"],["#f6d365","#fda085"],
+ ["#e0c3fc","#8ec5fc"],["#fdfcfb","#e2d1c3"],["#c1dfc4","#deecdd"],["#fbd3e9","#bb377d"],["#ffe8cc","#f7c6d4"],["#b5e3d8","#bcd4ea"],["#30cfd0","#330867"],["#2b1a24","#8e2c4f"]];
+const FG=PAL;
+const BG=["clear",...PAL];
+const FC=PAL;
+const MOODS={
+ "陪伴自己":["慢慢來，也是一種前進","今天也有好好陪著自己","不急，我一直都在","把心放軟一點\n日子就暖一點","一個人的時光，也很完整"],
+ "編織手作":["一針一線\n把心事織進去","用編織的紋路\n溫柔地陪伴自己","毛線打結的地方，也是故事","織得慢\n但每一圈都是真的","手裡忙著，心就安靜了"],
+ "累了":["今天辛苦了\n抱一下自己","累了就停一下，沒關係","允許自己今天什麼都不做","休息不是偷懶，是充電","先睡飽，其他明天再說"],
+ "加油":["一點一點，也會到的","今天的你\n比昨天勇敢一點","不完美，但很努力","慢慢變好，也算數","繼續走，風景在前面"],
+ "日常":["平凡的一天，也值得記住","今天的小確幸收到了","把日子過成喜歡的樣子","喝杯熱的，日子就順了","生活不用很大\n剛剛好就好"],
+ "天氣":["下雨天，適合溫柔","陽光很好，心情也是","冷冷的天，暖暖的心","風吹過來\n煩惱也帶走一點","今天的雲\n好像在對我笑"]};
+const PRESETS=[
+ {n:"編織溫柔",s:{font:0,weight:400,fg:"#7b3b55",fgA:100,bg:"#fff3e6",bgA:92,bgStyle:"box",rad:40,frame:"stitch",fc:"#b83f72",fcA:100,fx:"none",ico:"yarn",icoPos:"tl",icoC:"#e58aa8"}},
+ {n:"毛線紋卡",s:{font:0,weight:700,fg:"#7b3b55",fgA:100,bg:"#fbe6ec",bg2:"#f5d3de",pat:"knit",bgA:100,bgStyle:"box",rad:30,frame:"stitch",fc:"#ffffff",fcA:100,fx:"outline",fxc:"#ffffff",ico:"heart",icoPos:"br",icoC:"#b8466f"}},
+ {n:"夕陽漸層",s:{font:3,weight:700,fg:"#ffffff",fgA:100,bg:"#f3a683",bg2:"#c56cf0",pat:"grad",bgA:100,bgStyle:"box",rad:50,frame:"none",fx:"shadow",fxc:"#2b1a24",ico:"spark",icoPos:"diag",icoC:"#ffffff"}},
+ {n:"白字照片用",s:{font:3,weight:700,fg:"#ffffff",fgA:100,bg:"clear",bgA:0,bgStyle:"none",frame:"none",fx:"shadow",fxc:"#2b1a24"}},
+ {n:"IG 逐行底",s:{font:3,weight:700,fg:"#2b1a24",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"line",rad:30,frame:"none",fx:"none"}},
+ {n:"手寫日記",s:{font:2,weight:400,fg:"#3d5a80",fgA:100,bg:"#ffffff",bgA:85,bgStyle:"box",rad:10,frame:"tape",fc:"#e9a23b",fcA:70,fx:"none"}},
+ {n:"深夜低語",s:{font:4,weight:400,fg:"#f7c6d4",fgA:100,bg:"#2b1a24",bgA:80,bgStyle:"box",rad:50,frame:"line",fc:"#f7c6d4",fcA:60,fx:"none"}},
+ {n:"直排詩句",s:{font:7,weight:400,fg:"#2b1a24",fgA:100,bg:"#f2e3c6",bgA:90,bgStyle:"box",rad:0,frame:"double",fc:"#7b5a46",fcA:80,fx:"none",dir:"v"}},
+ {n:"極簡黑白",s:{font:3,weight:900,fg:"#000000",bg:"#ffffff",bgStyle:"box",rad:0,frame:"none"}},
+ {n:"IG 黑標籤",s:{font:3,weight:700,fg:"#ffffff",bg:"#000000",bgStyle:"line",rad:0,frame:"none"}},
+ {n:"報紙標題",s:{font:4,weight:900,fg:"#2b1a24",bg:"#f5f1ec",bgStyle:"box",rad:0,frame:"double",fc:"#2b1a24"}},
+ {n:"便利貼",s:{font:1,weight:400,fg:"#4a4245",bg:"#fff3b0",bgStyle:"box",rad:4,frame:"none",fx:"none"}},
+ {n:"牛皮紙標籤",s:{font:2,weight:400,fg:"#4a4245",bg:"#e8d3b0",bgStyle:"box",rad:10,frame:"stitch",fc:"#7b5a46"}},
+ {n:"文青直排",s:{font:5,weight:400,fg:"#4a4245",bg:"#f5f1ec",bgStyle:"box",rad:0,frame:"line",fc:"#8c827b",dir:"v"}},
+ {n:"復古膠囊",s:{font:6,weight:700,fg:"#ffffff",bg:"#d97941",bgStyle:"box",rad:100,frame:"none"}},
+ {n:"薄荷清新",s:{font:0,weight:700,fg:"#1f3a5f",bg:"#b5e3d8",bgStyle:"box",rad:20,frame:"corner",fc:"#1f3a5f",ico:"leaf",icoPos:"tl",icoC:"#5c6b3a"}},
+ {n:"夜空星星",s:{font:4,weight:400,fg:"#fff3b0",bg:"#1f3a5f",bg2:"#5b3f8c",pat:"grad",bgStyle:"box",rad:24,frame:"none",fx:"glow",fxc:"#f2d15c",ico:"star",icoPos:"diag",icoC:"#fff3b0"}},
+ {n:"格紋野餐",s:{font:1,weight:400,fg:"#a4161a",bg:"#ffffff",bg2:"#f7c6d4",pat:"check",bgStyle:"box",rad:16,frame:"line",fc:"#a4161a"}},
+ {n:"圓點甜心",s:{font:1,weight:400,fg:"#b8466f",bg:"#ffffff",bg2:"#fde2e4",pat:"dots",bgStyle:"box",rad:60,frame:"stitch",fc:"#f08fb2",ico:"heart",icoPos:"br",icoC:"#e05a8a"}},
+ {n:"條紋水手",s:{font:6,weight:700,fg:"#1f3a5f",bg:"#ffffff",bg2:"#e4ecf5",pat:"stripe",bgStyle:"box",rad:0,frame:"line",fc:"#1f3a5f"}},
+ {n:"白框照片用",s:{font:0,weight:700,fg:"#ffffff",bg:"clear",bgStyle:"none",rad:0,frame:"line",fc:"#ffffff",fx:"shadow",fxc:"#2b1a24"}},
+ {n:"粉彩漸層",s:{font:3,weight:700,fg:"#ffffff",bg:"#fbc2eb",bg2:"#a6c1ee",pat:"grad",bgStyle:"box",rad:100,frame:"none",fx:"shadow",fxc:"#8e72c7"}},
+ {n:"雲朵晚安",s:{font:0,weight:400,fg:"#3d5a80",bg:"#e4ecf5",bgStyle:"box",rad:50,frame:"none",ico:"moon",icoPos:"top",icoC:"#f2d15c"}},
+ {n:"花園小卡",s:{font:7,weight:400,fg:"#5c6b3a",bg:"#e5ede0",bgStyle:"box",rad:8,frame:"double",fc:"#9aae7c",ico:"flower",icoPos:"ends",icoC:"#f08fb2"}},
+ {n:"粉圓可愛",s:{font:1,weight:400,fg:"#b83f72",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"box",rad:100,frame:"none",fx:"outline",fxc:"#ffffff"}},
+ {n:"霧面透明",s:{font:0,weight:700,fg:"#ffffff",fgA:100,bg:"#ffffff",bgA:28,bgStyle:"box",rad:40,frame:"line",fc:"#ffffff",fcA:70,fx:"none"}}];
+const DEF={text:"",font:0,weight:400,size:76,lh:150,ls:6,pad:90,align:"center",dir:"h",fg:"#2b1a24",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"box",rad:40,fx:"none",fxc:"#ffffff",frame:"stitch",fc:"#b83f72",fcA:100,mode:"sticker",page:"#f7d9e1",mood:"編織手作",tab:"文字",pv:"checker",hw:"",hl:"#e9a23b",pat:"solid",bg2:"#f7d9e1",pageStyle:"solid",page2:"",ico:"none",icoPos:"tl",icoC:"#b8466f",icoS:100};
+const $=id=>document.getElementById(id);
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let S=Object.assign({},DEF,store("storycard2")||{});
+let recent=store("storycard-recent")||[],favs=store("storycard-favs")||[];
+if(S.text)$("txt").value=S.text;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const SLIDERS={size:"",lh:"%",ls:"",pad:"",fgA:"%",bgA:"%",rad:"",fcA:"%",icoS:"%"};
+const CHIPS={};
+function chips(id,items,key,cb){
+  CHIPS[id]={items,key,cb};const el=$(id);
+  el.innerHTML=items.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;S[key]=/^\d+$/.test(v)?+v:v;cb&&cb();sync();go()};
+}
+function swatch(id,list,key){
+  const el=$(id);
+  el.innerHTML=`<label title="自訂顏色"><input type="color" aria-label="自訂顏色"></label>`+list.map(c=>`<button class="${c=="clear"?"clear":""}" data-v="${c}" aria-label="${c=="clear"?"透明":c}" style="${c=="clear"?"":"background:"+c}"></button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;sync();go()};
+  el.querySelector("input").oninput=e=>{S[key]=e.target.value;sync();go()};
+}
+const SW={fg:"fg",bg:"bg",fc:"fc",fxc:"fxc",page:"page",hl:"hl",bg2:"bg2",icoC:"icoC"};
+function sync(){
+  for(const id in CHIPS){const {key}=CHIPS[id];$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==String(S[key])))}
+  for(const id in SW){const el=$(id);el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S[SW[id]]));
+    const inp=el.querySelector("input");if(/^#/.test(S[SW[id]]))inp.value=S[SW[id]]}
+  for(const k in SLIDERS){$(k).value=S[k];$(k+"V").textContent=S[k]+SLIDERS[k]}
+  $("fonts").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i==S.font));
+  $("pageNote").hidden=S.mode!="sticker";
+  {const extra=[];if(S.mode!="sticker")extra.push({story:"9:16",portrait:"4:5",square:"1:1",wide:"16:9"}[S.mode]);if(S.dir=="v")extra.push("直排");$("moreTxt").textContent=extra.length?extra.join("・"):"更多";$("more").classList.toggle("on",extra.length>0)}$("bg2Box").hidden=S.pat=="solid";$("icoBox").hidden=S.ico=="none";
+  $("ico").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S.ico));$("fxc").hidden=S.fx=="none";
+  $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==S.tab));
+  $("pv").className="preview "+(S.pv||"checker");$("bd").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==(S.pv||"checker")));
+  document.querySelectorAll(".panel").forEach(p=>p.hidden=p.dataset.tab!=S.tab);
+}
+// sub tabs inside panels
+S.subs=S.subs||{};
+document.querySelectorAll(".panel").forEach(p=>{const subs=[...p.querySelectorAll(":scope>.sub")];if(!subs.length)return;
+  const bar=document.createElement("div");bar.className="subtabs";bar.innerHTML=subs.map(x=>`<button data-v="${x.dataset.sub}">${x.dataset.sub}</button>`).join("");p.prepend(bar);
+  const show=()=>{const cur=S.subs[p.dataset.tab]||subs[0].dataset.sub;subs.forEach(x=>x.hidden=x.dataset.sub!=cur);bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==cur))};
+  bar.onclick=e=>{const b=e.target.closest("button");if(!b)return;S.subs[p.dataset.tab]=b.dataset.v;show();store("storycard2",S)};show()});
+// tabs: on phones the tab bar lives in the sticky top area
+{const mq=matchMedia("(max-width:820px)"),place=()=>{(mq.matches?$("tabSlot"):document.querySelector(".side")).prepend($("tabs"))};place();mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place)}
+const TABS=["文字","靈感","字型","顏色","裝飾","風格"];
+const ICON={"文字":'<path d="M5 6h14M12 6v13M9 19h6"/>',"靈感":'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',"字型":'<path d="M3 19 8 5l5 14M5 14h6"/><circle cx="17.5" cy="15.5" r="3"/><path d="M20.5 12.5V19"/>',"顏色":'<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-1-.8-1.3-.8-2.2 0-.8.7-1.4 1.5-1.4H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',"裝飾":'<rect x="3" y="6" width="14" height="14" rx="3" stroke-dasharray="3 3"/><path d="M18 2.5c1-1 2.8-.6 3 .9.3 1.6-2.1 3.1-3 3.6-.9-.5-3.3-2-3-3.6.2-1.5 2-1.9 3-.9z"/>',"風格":'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>'};
+$("tabs").innerHTML=TABS.map(t=>`<button role="tab" data-v="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>${t}</button>`).join("");
+const BDS=[["checker","透明格","repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/8px 8px"],["light","淺色","#fbf7f4"],["dark","深色","#1f1a1d"],["photo","照片感","linear-gradient(135deg,#f6c9a8,#9fb7c9)"]];
+$("bd").innerHTML=BDS.map(([v,l,c])=>`<button data-v="${v}" aria-label="預覽背景：${l}" title="${l}" style="background:${c}"></button>`).join("");
+$("bd").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.pv=b.dataset.v;sync();store("storycard2",S)};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.v;sync();store("storycard2",S);
+  if(matchMedia("(max-width:820px)").matches)window.scrollTo({top:0,behavior:"smooth"})};
+// fonts
+$("fonts").innerHTML=FONTS.map((x,i)=>`<button data-i="${i}" style="font-family:'${x.f}'"><b>${x.n}</b><small>${x.f}</small></button>`).join("");
+$("fonts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.font=+b.dataset.i;weights();sync();go()};
+function weights(){if(!FONTS[S.font].w.includes(S.weight))S.weight=400;chips("weight",FONTS[S.font].w.map(w=>[w,{400:"一般",700:"粗",900:"特粗"}[w]]),"weight")}
+weights();
+const AL=d=>`<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+chips("qAlign",[["left",AL("M4 6h16M4 10h10M4 14h16M4 18h10")],["center",AL("M4 6h16M7 10h10M4 14h16M7 18h10")],["right",AL("M4 6h16M10 10h10M4 14h16M10 18h10")]],"align");
+$("qAlign").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",["靠左","置中","靠右"][i]));
+$("more").onclick=()=>{const o=$("morebox").hidden;$("morebox").hidden=!o;$("more").setAttribute("aria-expanded",o)};
+chips("qDir",[["h","橫排"],["v","直排"]],"dir",()=>{});
+chips("bgStyle",[["box","一整塊"],["line","一行一條"],["none","不要底色"]],"bgStyle");
+chips("fx",[["none","不加"],["shadow","柔和陰影"],["outline","描邊"],["glow","微微發光"]],"fx");
+chips("radQ",[[0,"直角"],[12,"小圓角"],[40,"圓角"],[100,"膠囊"]],"rad");
+chips("radQ2",[[0,"直角"],[12,"小圓角"],[40,"圓角"],[100,"膠囊"]],"rad");
+chips("frame2",[["none","不加"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四角"],["tape","膠帶"]],"frame");
+
+chips("frame",[["none","不加框"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四個角"],["tape","紙膠帶"]],"frame");
+chips("qMode",[["sticker","文字周邊"],["story","9:16"],["portrait","4:5"],["square","1:1"],["wide","16:9"]],"mode");
+swatch("fg",FG,"fg");swatch("bg",BG,"bg");swatch("fc",FC,"fc");swatch("fxc",PAL,"fxc");
+swatch("hl",PAL,"hl");
+swatch("bg2",PAL,"bg2");
+swatch("icoC",PAL,"icoC");
+chips("pat",[["solid","純色"],["grad","漸層"],["knit","毛線紋"],["dots","圓點"],["check","格紋"],["stripe","條紋"]],"pat");
+chips("pageStyle",[["solid","純色"],["grad","柔和漸層"]],"pageStyle");
+chips("icoPos",[["tl","左上角"],["br","右下角"],["diag","對角兩個"],["top","文字上方"],["ends","句子兩側"]],"icoPos");
+swatch("page",PAL,"page");$("page").addEventListener("click",()=>{S.page2="";go()},true);
+function gradGrid(id,onPick){$(id).innerHTML=GRADS.map(([a,b],i)=>`<button data-i="${i}" aria-label="漸層 ${i+1}" style="background:linear-gradient(135deg,${a},${b})"></button>`).join("");
+  $(id).onclick=e=>{const t=e.target.closest("button");if(!t)return;onPick(GRADS[t.dataset.i]);sync();go()}}
+gradGrid("grads",([a,b])=>{S.pat="grad";S.bg=a;S.bg2=b;if(S.bgStyle=="none")S.bgStyle="box";if(!S.bgA)S.bgA=100});
+gradGrid("pgrads",([a,b])=>{S.pageStyle="grad";S.page=a;S.page2=b});
+for(const k in SLIDERS)$(k).oninput=()=>{S[k]=+$(k).value;$(k+"V").textContent=S[k]+SLIDERS[k];go()};
+$("minus").onclick=()=>{S.size=Math.max(36,S.size-8);sync();go()};
+$("plus").onclick=()=>{S.size=Math.min(160,S.size+8);sync();go()};
+$("txt").oninput=()=>{S.text=$("txt").value;go()};
+$("hw").value=S.hw;$("hw").oninput=()=>{S.hw=$("hw").value;go()};
+$("clear").onclick=()=>{$("txt").value="";S.text="";$("txt").focus();go()};
+// presets & favs
+$("presets").innerHTML=PRESETS.map((p,i)=>{const s=p.s,F=FONTS[s.font],r=s.rad??40;
+  const see=s.bg=="clear"||(s.bgA??100)<60;const bg=see?"linear-gradient(135deg,#c9a990,#7d8fa3)":s.pat=="grad"?`linear-gradient(135deg,${s.bg},${s.bg2})`:s.pat=="dots"?`radial-gradient(${s.bg2} 22%,transparent 24%) 0 0/12px 12px,${s.bg}`:s.pat=="check"?`repeating-linear-gradient(0deg,${s.bg2}88 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,${s.bg2}88 0 6px,${s.bg} 6px 12px)`:s.pat=="stripe"?`repeating-linear-gradient(0deg,${s.bg2} 0 5px,${s.bg} 5px 12px)`:s.pat=="knit"?`repeating-linear-gradient(60deg,${s.bg2} 0 3px,transparent 3px 9px),repeating-linear-gradient(-60deg,${s.bg2} 0 3px,${s.bg} 3px 9px)`:s.bg;
+  const bd={stitch:`2px dashed ${s.fc}`,line:`1.5px solid ${s.fc}`,double:`4px double ${s.fc}`,corner:`2px solid ${s.fc}`}[s.frame]||"0";
+  return `<button data-i="${i}" style="font-family:'${F.f}';font-weight:${s.weight};color:${s.fg};background:${bg};border-radius:${Math.round(r*.3)}px;outline:${bd};outline-offset:-7px;${s.dir=="v"?"writing-mode:vertical-rl;":""}${s.fx=="shadow"||see?"text-shadow:0 1px 4px rgba(0,0,0,.45);":""}">${p.n}</button>`}).join("");
+$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;S=Object.assign(S,{dir:"h",rad:40,pat:"solid",ico:"none",fx:"none",frame:"none",bgStyle:"box",fgA:100,bgA:100,fcA:100},PRESETS[b.dataset.i].s);weights();sync();go();toast("已套用「"+PRESETS[b.dataset.i].n+"」，下面可以改邊角")};
+const STYLEKEYS=Object.keys(DEF).filter(k=>!["text","mood","tab","pv"].includes(k));
+function drawFavs(){
+  $("favs").innerHTML=favs.map((f,i)=>`<button data-i="${i}" style="font-family:'${FONTS[f.font].f}';color:${f.fg};background:${f.bg=="clear"?"#9b8a93":f.bg}">收藏 ${i+1}</button>`).join("");
+}
+$("fav").onclick=()=>{const o={};STYLEKEYS.forEach(k=>o[k]=S[k]);favs.unshift(o);favs=favs.slice(0,10);store("storycard-favs",favs);drawFavs();toast("已收藏這個樣式")};
+let pressT;
+$("favs").onclick=e=>{const b=e.target.closest("button");if(!b)return;Object.assign(S,favs[b.dataset.i]);weights();sync();go()};
+$("favs").oncontextmenu=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();favs.splice(b.dataset.i,1);store("storycard-favs",favs);drawFavs();toast("已刪除收藏")};
+$("favs").onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;pressT=setTimeout(()=>{favs.splice(b.dataset.i,1);store("storycard-favs",favs);drawFavs();toast("已刪除收藏")},700)};
+$("favs").onpointerup=$("favs").onpointerleave=()=>clearTimeout(pressT);
+drawFavs();
+// recent & ideas
+function fillList(el,list){el.innerHTML="";list.forEach(t=>{const b=document.createElement("button");b.textContent=t;
+  b.onclick=()=>{$("txt").value=t;S.text=t;go();toast("已放進文字欄")};el.appendChild(b)})}
+function drawRecent(){fillList($("recent"),recent);$("recentEmpty").hidden=recent.length>0}
+drawRecent();
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+chips("moods",Object.keys(MOODS).map(m=>[m,m]),"mood",()=>fillList($("ideas"),shuffle(MOODS[S.mood]).slice(0,4)));
+fillList($("ideas"),(MOODS[S.mood]||[]).slice(0,4));
+let sample=null;
+(window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)).then(s=>{sample=s;if(s)$("ideaNote").textContent="點一句就會放進文字欄。「幫我想」會請 Claude 依照心情和關鍵字寫新句子。"}).catch(()=>{});
+$("think").onclick=async()=>{
+  const kw=$("kw").value.trim(),mood=S.mood,local=()=>fillList($("ideas"),shuffle(MOODS[mood]).slice(0,4));
+  if(!sample){local();return}
+  $("think").disabled=true;$("think").textContent="想一下…";
+  try{
+    const r=await sample.json(`你是溫柔的文案小幫手。請用繁體中文（台灣用語）寫 6 句適合發在 IG 限時動態上的短句，每句 8 到 20 字，可以用一個換行(\\n)分成兩行。語氣溫柔、自然、不浮誇，不要 hashtag、不要 emoji。心情主題：「${mood}」。${kw?`今天的關鍵字：「${kw}」，請自然融入。`:""}只回傳 JSON 字串陣列。`,{modelTier:"quick"});
+    const arr=(Array.isArray(r)?r:[]).filter(x=>typeof x=="string").slice(0,6);
+    arr.length?fillList($("ideas"),arr):local();
+  }catch(e){local();toast("先給你內建的句子")}
+  $("think").disabled=false;$("think").textContent="幫我想";
+};
+
+// rendering
+const cv=document.createElement("canvas"),cx=cv.getContext("2d");
+const P=d=>new Path2D(d);
+const ICONS={
+ heart:{n:"愛心",p:P("M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z")},
+ star:{n:"星星",p:P("M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z")},
+ spark:{n:"閃亮",p:P("M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.4z")},
+ moon:{n:"月亮",p:P("M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z")},
+ cloud:{n:"雲朵",p:P("M7 19h10.5a4.5 4.5 0 0 0 .4-9 6.5 6.5 0 0 0-12.3 1.8A3.6 3.6 0 0 0 7 19z")},
+ leaf:{n:"葉子",p:P("M4 20C4 10.5 10.5 4 20 4c0 9.5-6.5 16-16 16z")},
+ flower:{n:"小花",draw:(c,col)=>{c.fillStyle=col;for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;c.beginPath();c.arc(12+Math.cos(a)*5.2,12+Math.sin(a)*5.2,4.4,0,7);c.fill()}c.globalAlpha*=.55;c.fillStyle="#fff";c.beginPath();c.arc(12,12,3,0,7);c.fill()}},
+ yarn:{n:"毛線球",draw:(c,col)=>{c.fillStyle=col;c.beginPath();c.arc(11,12,8.5,0,7);c.fill();c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1.2;c.lineCap="round";
+   [["M4.5 9c4 1.5 9 1.5 13-1"],["M3 13c5 2 10 2 15-1.5"],["M5 17c4 1 8 .5 11-2"],["M8 4.5c-2 4-2 10 1 15"]].forEach(([d])=>c.stroke(P(d)));
+   c.strokeStyle=col;c.lineWidth=1.6;c.stroke(P("M18 17c2 1 3.5 3 3 5"))}},
+ needle:{n:"棒針",draw:(c,col)=>{c.strokeStyle=col;c.lineWidth=2;c.lineCap="round";c.stroke(P("M4 20L18 6M8 20L20 8"));c.fillStyle=col;[[18.5,5.5],[20.5,7.5]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2,0,7);c.fill()})}}
+};
+function drawIcon(c,k,x,y,size,col,rot){const I=ICONS[k];if(!I)return;c.save();c.translate(x,y);c.rotate(rot||0);c.scale(size/24,size/24);c.translate(-12,-12);
+  if(I.draw)I.draw(c,col);else{c.fillStyle=col;c.fill(I.p)}c.restore()}
+$("ico").innerHTML=`<button data-v="none">不要</button>`+Object.keys(ICONS).map(k=>`<button data-v="${k}" aria-label="${ICONS[k].n}" title="${ICONS[k].n}"><canvas width="56" height="56" data-k="${k}"></canvas></button>`).join("");
+$("ico").querySelectorAll("canvas").forEach(cn=>drawIcon(cn.getContext("2d"),cn.dataset.k,28,28,44,"#b8466f"));
+$("ico").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.ico=b.dataset.v;sync();go()};
+const mix=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*a);return `rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`};
+function patFill(x,y,w,h,fs){
+  if(S.pat=="solid")return S.bg;
+  if(S.pat=="grad"){const g=cx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,S.bg);g.addColorStop(1,S.bg2);return g}
+  const t=Math.max(12,Math.round(fs*.42)),pc=document.createElement("canvas"),p=pc.getContext("2d");
+  pc.width=t;pc.height=S.pat=="knit"?Math.round(t*.8):t;const ph=pc.height;
+  p.fillStyle=S.bg;p.fillRect(0,0,t,ph);p.fillStyle=S.bg2;p.strokeStyle=S.bg2;p.lineCap="round";
+  if(S.pat=="dots"){p.beginPath();p.arc(t/2,t/2,t*.14,0,7);p.fill()}
+  else if(S.pat=="check"){p.globalAlpha=.55;p.fillRect(0,0,t/2,ph);p.fillRect(0,0,t,ph/2);p.globalAlpha=1}
+  else if(S.pat=="stripe"){p.fillRect(0,0,t,ph*.42)}
+  else if(S.pat=="knit"){p.lineWidth=t*.13;p.beginPath();p.moveTo(t*.08,ph*.1);p.quadraticCurveTo(t*.3,ph*.75,t*.5,ph*.9);p.quadraticCurveTo(t*.7,ph*.75,t*.92,ph*.1);p.stroke()}
+  return cx.createPattern(pc,"repeat");
+}
+const VMAP={"，":"︐","。":"︒","、":"︑","：":"︓","；":"︔","！":"︕","？":"︖","「":"﹁","」":"﹂","『":"﹃","』":"﹄","（":"︵","）":"︶","…":"︙","—":"︱","~":"≀","～":"≀"};
+const rgba=(h,a)=>{if(!/^#/.test(h))return "rgba(0,0,0,0)";const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const cw=c=>cx.measureText(c).width;
+function measure(t){return [...t].reduce((w,c)=>w+cw(c),0)+Math.max(0,[...t].length-1)*S.ls}
+function wrapH(text,max){
+  const out=[];
+  text.split("\n").forEach(par=>{let line="";
+    for(const ch of [...par]){const t=line+ch;
+      if(measure(t)>max&&line){if(/[，。、！？：；」』）…]/.test(ch)){out.push(t);line=""}else{out.push(line);line=ch}}else line=t}
+    out.push(line)});
+  return out;
+}
+function wrapV(text,n){const out=[];text.split("\n").forEach(p=>{const a=[...p];if(!a.length)out.push([]);for(let i=0;i<a.length;i+=n)out.push(a.slice(i,i+n))});return out}
+function glyph(c,x,y){
+  if(S.fx=="outline"){cx.strokeText(c,x,y)}
+  cx.fillText(c,x,y);
+}
+function setFx(fs){
+  cx.shadowColor="transparent";cx.shadowBlur=0;cx.shadowOffsetX=cx.shadowOffsetY=0;
+  if(S.fx=="shadow"){cx.shadowColor=rgba(S.fxc,.55);cx.shadowBlur=fs*.18;cx.shadowOffsetY=fs*.06}
+  if(S.fx=="glow"){cx.shadowColor=rgba(S.fxc,.95);cx.shadowBlur=fs*.35}
+  if(S.fx=="outline"){cx.strokeStyle=rgba(S.fxc,S.fgA/100);cx.lineWidth=fs*.14;cx.lineJoin="round"}
+}
+function hlMask(text){
+  const flat=[...text].filter(c=>c!="\n"),m=new Array(flat.length).fill(false);
+  (S.hw||"").split(/[\s,，、]+/).filter(Boolean).forEach(w=>{const a=[...w];
+    for(let i=0;i+a.length<=flat.length;i++){let ok=true;for(let j=0;j<a.length;j++)if(flat[i+j]!==a[j]){ok=false;break}if(ok)for(let j=0;j<a.length;j++)m[i+j]=true}});
+  return m;
+}
+let ticket=0;
+async function go(){
+  store("storycard2",S);const my=++ticket;
+  const F=FONTS[S.font],fs=S.size,font=`${S.weight} ${fs}px "${F.f}"`;
+  const text=(S.text||$("txt").value||"").replace(/\s+$/,"")||" ";
+  const vt=S.dir=="v"?[...text].map(c=>VMAP[c]||c).join(""):text;
+  try{await document.fonts.load(font,vt)}catch(e){}
+  if(my!==ticket)return;
+  const SIZES={story:[1080,1920],portrait:[1080,1350],square:[1080,1080],wide:[1920,1080]},story=S.mode!="sticker",W=story?SIZES[S.mode][0]:1080,FH=story?SIZES[S.mode][1]:0;
+  cx.font=font;
+  const pad=fs*S.pad/100,lh=fs*S.lh/100,gap=S.frame=="none"?0:fs*.28;
+  const hasIco=S.ico!="none",isz=fs*.8*S.icoS/100,corner=hasIco&&["tl","br","diag"].includes(S.icoPos);
+  const topExtra=hasIco&&S.icoPos=="top"?isz*1.15:0,sideExtra=hasIco&&S.icoPos=="ends"?isz*1.3:0;
+  const margin=Math.max(fs*.45,corner?isz*.6:0);
+  const mask=hlMask(text);let mi=0;
+  let bw,bh,cols,lines,widths;
+  if(S.dir=="v"){
+    const maxH=story?FH-480:960,n=Math.max(1,Math.floor((maxH+S.ls)/(fs+S.ls)));
+    cols=wrapV(vt,n);const longest=Math.max(1,...cols.map(c=>c.length));
+    bw=cols.length*lh-(lh-fs)+pad*2+sideExtra*2;bh=longest*(fs+S.ls)-S.ls+pad*1.6+topExtra;
+  }else{
+    lines=wrapH(text,(story?W-200:W-160)-pad*2+fs);widths=lines.map(measure);
+    bw=Math.max(...widths,fs)+pad*2+sideExtra*2;bh=lines.length*lh-(lh-fs)+pad*1.6+fs*.1+topExtra;
+  }
+  const CW=story?W:Math.ceil(bw+(gap+margin)*2),H=story?FH:Math.ceil(bh+(gap+margin)*2);
+  cv.width=CW;cv.height=H;cx.clearRect(0,0,CW,H);
+  if(story){if(S.pageStyle=="grad"){const g=cx.createLinearGradient(0,0,CW*.4,H);g.addColorStop(0,S.page2||mix(S.page,.55));g.addColorStop(1,S.page);cx.fillStyle=g}else cx.fillStyle=S.page;cx.fillRect(0,0,CW,H)}
+  const bx=(CW-bw)/2,by=(H-bh)/2,r=Math.min(bw,bh)/2*S.rad/100;
+  const bgFill=S.bg=="clear"||S.bgA==0?null:patFill(bx,by,bw,bh,fs),bgA=S.bgA/100;
+  if(bgFill&&S.bgStyle=="box"){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();cx.roundRect(bx,by,bw,bh,r);cx.fill();cx.restore()}
+  cx.font=font;cx.textBaseline="alphabetic";
+  const asc=fs*.88;
+  if(S.dir=="v"){
+    cx.textAlign="center";
+    const longest=Math.max(1,...cols.map(c=>c.length)),colH=c=>c.length*(fs+S.ls)-S.ls;
+    cols.forEach((col,i)=>{
+      const x=bx+bw-pad-sideExtra-fs/2-i*lh,inner=longest*(fs+S.ls)-S.ls;
+      const y0=by+pad*.8+topExtra+(S.align=="center"?(inner-colH(col))/2:S.align=="right"?inner-colH(col):0);
+      if(bgFill&&S.bgStyle=="line"&&col.length){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;const p=fs*.18;cx.beginPath();cx.roundRect(x-fs/2-p,y0-p,fs+p*2,colH(col)+p*2,fs*.22*S.rad/50);cx.fill();cx.restore()}
+      cx.save();setFx(fs);cx.globalAlpha=S.fgA/100;
+      col.forEach((c,j)=>{cx.fillStyle=mask[mi++]?S.hl:S.fg;glyph(c,x,y0+j*(fs+S.ls)+asc)});cx.restore();
+    });
+    cx.textAlign="left";
+  }else{
+    lines.forEach((l,i)=>{
+      const w=widths[i],ly=by+pad*.8+topExtra+i*lh;
+      const lx=S.align=="left"?bx+pad+sideExtra:S.align=="right"?bx+bw-pad-sideExtra-w:(CW-w)/2;
+      if(bgFill&&S.bgStyle=="line"&&l.trim()){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;const p=fs*.28;cx.beginPath();cx.roundRect(lx-p,ly-fs*.12,w+p*2,fs*1.28,fs*.22*S.rad/50);cx.fill();cx.restore()}
+      cx.save();setFx(fs);cx.globalAlpha=S.fgA/100;
+      let px=lx;for(const c of [...l]){cx.fillStyle=mask[mi++]?S.hl:S.fg;glyph(c,px,ly+asc);px+=cw(c)+S.ls}cx.restore();
+    });
+  }
+  // frame
+  const fx=bx-gap,fy=by-gap,fw=bw+gap*2,fh=bh+gap*2,lw=Math.max(3,fs*.05),fr=r?r+gap:0;
+  cx.save();cx.globalAlpha=S.fcA/100;cx.strokeStyle=S.fc;cx.fillStyle=S.fc;cx.lineWidth=lw;cx.lineCap="round";
+  if(S.frame=="stitch"){cx.setLineDash([lw*3.5,lw*2.6]);cx.beginPath();cx.roundRect(fx,fy,fw,fh,fr);cx.stroke()}
+  else if(S.frame=="line"){cx.lineWidth=lw*.7;cx.beginPath();cx.roundRect(fx,fy,fw,fh,fr);cx.stroke()}
+  else if(S.frame=="double"){cx.lineWidth=lw*.6;const g=lw*2.4;cx.beginPath();cx.roundRect(fx,fy,fw,fh,fr);cx.stroke();cx.beginPath();cx.roundRect(fx+g,fy+g,fw-g*2,fh-g*2,Math.max(0,fr-g));cx.stroke()}
+  else if(S.frame=="corner"){const c=fs*.7;cx.lineWidth=lw*1.2;
+    [[fx,fy,1,1],[fx+fw,fy,-1,1],[fx,fy+fh,1,-1],[fx+fw,fy+fh,-1,-1]].forEach(([x,y,a,b])=>{cx.beginPath();cx.moveTo(x+a*c,y);cx.lineTo(x,y);cx.lineTo(x,y+b*c);cx.stroke()})}
+  else if(S.frame=="tape"){cx.globalAlpha*=.6;const tw=fs*1.8,th=fs*.55;
+    [[fx+fs*.2,fy+fs*.05,-0.45],[fx+fw-fs*.2,fy+fs*.05,0.45]].forEach(([x,y,a])=>{cx.save();cx.translate(x,y);cx.rotate(a);cx.fillRect(-tw/2,-th/2,tw,th);cx.restore()})}
+  cx.restore();
+  if(hasIco){const c=S.icoC,k=S.ico;
+    if(S.icoPos=="tl"||S.icoPos=="diag")drawIcon(cx,k,fx+isz*.1,fy+isz*.1,isz,c,-0.25);
+    if(S.icoPos=="br"||S.icoPos=="diag")drawIcon(cx,k,fx+fw-isz*.1,fy+fh-isz*.1,isz,c,0.25);
+    if(S.icoPos=="top")drawIcon(cx,k,CW/2,by+pad*.8+isz*.5,isz,c,0);
+    if(S.icoPos=="ends"){const cy=by+bh/2;drawIcon(cx,k,bx+pad*.6+isz*.5,cy,isz,c,-0.2);drawIcon(cx,k,bx+bw-pad*.6-isz*.5,cy,isz,c,0.2)}}
+  $("out").src=cv.toDataURL("image/png");
+}
+sync();go();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+
+function toast(m){$("toast").textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",3000)}
+function remember(){const t=$("txt").value.trim();if(!t)return;recent=[t,...recent.filter(x=>x!==t)].slice(0,8);store("storycard-recent",recent);drawRecent()}
+$("copyImg").onclick=async()=>{
+  remember();
+  try{await navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(res=>cv.toBlob(res,"image/png"))})]);toast("複製好了，去 IG 限動貼上吧")}
+  catch(e){toast("這裡不能直接複製，請長按預覽圖 →「拷貝」")}
+};
+$("copyTxt").onclick=async()=>{try{await navigator.clipboard.writeText($("txt").value);toast("已複製文字")}catch(e){toast("複製失敗，請手動選取文字")}};
+let dls=null;
+(window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null)).then(d=>{dls=d;if(d)$("dl").hidden=false}).catch(()=>{});
+$("dl").onclick=()=>cv.toBlob(async b=>{try{await dls.save({filename:"story-text.png",data:b});toast("已存檔")}catch(e){toast("沒有存檔，可改用長按圖片儲存")}},"image/png");
+}
+</script>
+</body>
+</html>
