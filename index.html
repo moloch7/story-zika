@@ -184,7 +184,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <h3>有想放進去的詞嗎？ <small>可以不填</small></h3>
     <div class="row" style="margin:0"><input type="text" id="kw" placeholder="例如：毛線、雨天、熱可可" aria-label="關鍵字"><button id="think" class="primary" style="flex:none">幫我想</button></div>
     <div class="list" id="ideas"></div>
-    <p class="small" id="ideaNote">喜歡哪句就點它，會放進文字欄，再慢慢改成你的話。</p>
+    <p class="small" id="ideaNote">每按一次「幫我想」都會換一批，看過的句子會先跳過。填了關鍵字，會幫你把它放進句子裡。</p>
    </div>
 
    <div class="panel" data-tab="字型" hidden>
@@ -277,12 +277,20 @@ const FG=PAL;
 const BG=["clear",...PAL];
 const FC=PAL;
 const MOODS={
- "陪伴自己":["慢慢來，也是一種前進","今天也有好好陪著自己","不急，我一直都在","把心放軟一點\n日子就暖一點","一個人的時光，也很完整"],
- "編織手作":["一針一線\n把心事織進去","用編織的紋路\n溫柔地陪伴自己","毛線打結的地方，也是故事","織得慢\n但每一圈都是真的","手裡忙著，心就安靜了"],
- "累了":["今天辛苦了\n抱一下自己","累了就停一下，沒關係","允許自己今天什麼都不做","休息不是偷懶，是充電","先睡飽，其他明天再說"],
- "加油":["一點一點，也會到的","今天的你\n比昨天勇敢一點","不完美，但很努力","慢慢變好，也算數","繼續走，風景在前面"],
- "日常":["平凡的一天，也值得記住","今天的小確幸收到了","把日子過成喜歡的樣子","喝杯熱的，日子就順了","生活不用很大\n剛剛好就好"],
- "天氣":["下雨天，適合溫柔","陽光很好，心情也是","冷冷的天，暖暖的心","風吹過來\n煩惱也帶走一點","今天的雲\n好像在對我笑"]};
+ "陪伴自己":["慢慢來，也是一種前進","今天也有好好陪著自己","不急，我一直都在","把心放軟一點\n日子就暖一點","一個人的時光，也很完整","先照顧好自己\n再去照顧世界","對自己說聲\n辛苦了，謝謝你","我是自己最久的朋友","今天也選擇\n站在自己這一邊","不用追上誰\n只要靠近自己","心累的時候\n就讓自己停一下","把喜歡的事\n留一點給自己","安靜下來\n聽聽心裡的聲音","和自己好好相處\n是一輩子的功課","今天的我，值得被溫柔對待","不完美的我，也很可愛","給自己一個擁抱\n不需要理由","慢一點沒關係\n我會等我自己","自己的節奏\n最舒服","心裡有光\n就不怕天黑"],
+ "編織手作":["一針一線\n把心事織進去","用編織的紋路\n溫柔地陪伴自己","毛線打結的地方，也是故事","織得慢\n但每一圈都是真的","手裡忙著，心就安靜了","一圈一圈\n把日子織得暖暖的","每個線頭\n都藏著一點耐心","拆掉重來也沒關係\n線還在","織進去的不只是毛線\n還有心情","慢慢打結\n慢慢長大","手作的溫度\n機器給不了","今天的進度：\n多了幾排溫柔","把喜歡的顏色\n繞在指尖","針腳歪了一點\n也是我的樣子","一根毛線\n可以走很遠","坐下來，織一會兒\n世界就慢下來","手心裡的線團\n是我的小宇宙","做給自己的\n最用心","一針一線\n都是在陪自己","線打結了\n就當作休息一下"],
+ "累了":["今天辛苦了\n抱一下自己","累了就停一下，沒關係","允許自己今天什麼都不做","休息不是偷懶，是充電","先睡飽，其他明天再說","今天先到這裡\n明天再繼續","電量剩一格\n先去充電","不想說話的日子\n就安靜待著","累了就躺平\n地板會接住你","把煩惱放在門外\n先好好睡","今天的我\n已經很努力了","不必每天都元氣滿滿","深呼吸三次\n再慢慢來","給自己放個小假\n不用說理由","撐不住的時候\n就換個姿勢","累的時候\n熱水澡是最好的朋友","今天不加油\n今天只休息","眼睛閉上\n世界先暫停","能做完一件事\n就很棒了","累積的疲倦\n留給棉被收拾"],
+ "加油":["一點一點，也會到的","今天的你\n比昨天勇敢一點","不完美，但很努力","慢慢變好，也算數","繼續走，風景在前面","小步小步\n也是在前進","相信自己\n一次就好","今天也要\n好好的發光","跌倒了\n就順便看看天空","努力的樣子\n最好看","你比想像中\n更有力量","每一天\n都是新的開始","做就對了\n剩下的交給時間","不放棄\n就還有機會","今天的汗水\n是明天的笑容","別急，花會開的","一步一步\n都算數","給自己一點掌聲","再試一次\n說不定就成了","目標還遠\n但我在路上"],
+ "日常":["平凡的一天，也值得記住","今天的小確幸收到了","把日子過成喜歡的樣子","喝杯熱的，日子就順了","生活不用很大\n剛剛好就好","今天也是\n普通又可愛的一天","日子平平淡淡\n也很好","收集今天的\n小小快樂","生活就是\n一點一滴的累積","今天的天空\n很適合發呆","吃飽飯\n心情就好一半","慢慢生活\n認真感受","把今天\n好好收藏起來","日常的溫柔\n最動人","小日子\n也有大幸福","今天沒什麼特別\n但很舒服","好好吃飯\n好好睡覺","生活的答案\n藏在細節裡","今天也謝謝\n平安的自己","一杯咖啡\n一段好時光"],
+ "天氣":["下雨天，適合溫柔","陽光很好，心情也是","冷冷的天，暖暖的心","風吹過來\n煩惱也帶走一點","今天的雲\n好像在對我笑","雨聲是最好的白噪音","天氣冷\n記得把自己包好","晴天\n就出去曬曬心情","下雨了\n世界變得好安靜","起風的日子\n適合放下","陰天也有\n陰天的美","陽光灑進來\n今天會很好","雨停了\n空氣有新的味道","冬天的被窩\n是最好的地方","天氣好不好\n心情自己決定","看雲飄過去\n煩惱也飄走","冷冷的早晨\n一杯熱可可","雨天的窗邊\n最適合發呆","太陽出來了\n我也要出來了","今天的風\n很溫柔"],
+ "早安":["早安\n今天也要好好的","醒來就是\n新的禮物","早安，給自己一個微笑","先喝口溫水\n再慢慢開機","今天的第一口咖啡\n敬自己","早安，世界\n我準備好了","早起的光\n最溫柔","新的一天\n從伸個懶腰開始","早安\n願你今天被善待","晨光很好\n心情也很好","今天也是\n值得期待的一天","早安，慢慢醒來就好"],
+ "晚安":["晚安\n今天辛苦了","把今天收起來\n明天再說","晚安\n願你一夜好夢","關燈前\n謝謝今天的自己","晚安，被窩在等你","今天的煩惱\n留在今天","星星出來了\n該休息了","晚安\n明天又是新的一頁","睡前想一件\n開心的小事","好好睡一覺\n就是最好的獎勵","晚安，月亮替我守著","今天到此為止\n晚安"],
+ "感謝":["謝謝每個\n溫暖我的人","謝謝今天的\n小小幸運","感謝遇見\n感謝陪伴","謝謝你\n讓日子變得不一樣","心存感謝\n日子就亮了","謝謝自己\n一直沒有放棄","被溫柔對待過\n所以想溫柔待人","謝謝那些\n不說出口的關心","今天也很感謝\n平安健康","謝謝生活\n偶爾給的驚喜","有你在\n真好","把感謝\n說出口吧"],
+ "冬天":["冬天適合\n窩在家裡織毛線","手冷的時候\n心要暖","一條圍巾\n一整個冬天的溫度","冬天的陽光\n特別珍貴","冷冷的日子\n更想被擁抱","熱湯一碗\n冬天就不可怕","冬天是\n毛線的季節","把自己包成\n一顆暖呼呼的球","冬天慢慢走\n春天就快來了","寒流來了\n記得多穿一件","被窩裡的時光\n最幸福","冬日限定的\n溫柔"],
+ "週末":["週末\n就是要慢慢來","今天不設鬧鐘","週末的陽光\n特別好看","把時間\n留給喜歡的事","週末充電中\n請勿打擾","睡到自然醒\n是最大的奢侈","週末，和自己約會","今天就\n隨心所欲吧","慢慢吃早午餐\n慢慢過一天","週末是\n生活的獎勵","放空\n也是一種安排","週末快樂\n記得好好玩"]
+};
+const TEMPLATES=[
+ "{k}的日子\n也要好好的","今天的{k}\n剛剛好","和{k}一起\n慢慢來","把{k}收進心裡\n慢慢珍藏","有{k}的地方\n就是小確幸","{k}教會我\n慢一點也沒關係","今天的關鍵字：{k}","因為{k}\n今天變得不一樣","{k}陪我\n度過這一天","願{k}\n溫柔地包圍你","一點{k}\n一點溫柔","{k}和我\n都在慢慢長大","想把{k}\n分享給你","今天也被{k}\n療癒了","{k}，是今天的禮物","記住今天的{k}","在{k}裡\n找到自己的節奏","{k}的溫度\n剛剛好","有時候\n{k}就是答案","把{k}\n織進今天的心情裡","{k}時光\n請勿打擾","謝謝{k}\n讓我笑了","帶著{k}\n繼續往前走","今天的幸福\n是{k}的形狀"];
 const PRESETS=[
  {n:"編織溫柔",s:{font:0,weight:400,fg:"#7b3b55",fgA:100,bg:"#fff3e6",bgA:92,bgStyle:"box",rad:40,frame:"stitch",fc:"#b83f72",fcA:100,fx:"none",ico:"yarn",icoPos:"tl",icoC:"#e58aa8"}},
  {n:"毛線紋卡",s:{font:0,weight:700,fg:"#7b3b55",fgA:100,bg:"#fbe6ec",bg2:"#f5d3de",pat:"knit",bgA:100,bgStyle:"box",rad:30,frame:"stitch",fc:"#ffffff",fcA:100,fx:"outline",fxc:"#ffffff",ico:"heart",icoPos:"br",icoC:"#b8466f"}},
@@ -420,20 +428,38 @@ function fillList(el,list){el.innerHTML="";list.forEach(t=>{const b=document.cre
 function drawRecent(){fillList($("recent"),recent);$("recentEmpty").hidden=recent.length>0}
 drawRecent();
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-chips("moods",Object.keys(MOODS).map(m=>[m,m]),"mood",()=>fillList($("ideas"),shuffle(MOODS[S.mood]).slice(0,4)));
-fillList($("ideas"),(MOODS[S.mood]||[]).slice(0,4));
+chips("moods",Object.keys(MOODS).map(m=>[m,m]),"mood",()=>fillList($("ideas"),localIdeas(S.mood,$("kw").value.trim())));
 let sample=null;
+
 (window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)).then(s=>{sample=s;if(s)$("ideaNote").textContent="點一句就會放進文字欄。「幫我想」會請 Claude 依照心情和關鍵字寫新句子。"}).catch(()=>{});
+// local idea generator: never repeats until the pool is used up
+let seen=new Set(store("storycard-seen")||[]);
+function pick(pool,n){
+  const fresh=shuffle(pool.filter(x=>!seen.has(x)));
+  let out=fresh.slice(0,n);
+  if(out.length<n){const shown=new Set($("ideas")?[...$("ideas").children].map(b=>b.textContent):[]);
+    pool.forEach(x=>seen.delete(x));out=out.concat(shuffle(pool.filter(x=>!out.includes(x)&&!shown.has(x))).slice(0,n-out.length))}
+  out.forEach(x=>seen.add(x));
+  store("storycard-seen",[...seen].slice(-400));return out;
+}
+function localIdeas(mood,kw){
+  const pool=MOODS[mood]||MOODS["日常"];
+  if(!kw)return pick(pool,6);
+  const words=kw.split(/[\s,，、]+/).filter(Boolean);
+  const made=TEMPLATES.map(t=>t.replace("{k}",words[Math.floor(Math.random()*words.length)]));
+  return shuffle([...pick(made,3),...pick(pool,3)]);
+}
+fillList($("ideas"),localIdeas(S.mood,""));
 $("think").onclick=async()=>{
-  const kw=$("kw").value.trim(),mood=S.mood,local=()=>fillList($("ideas"),shuffle(MOODS[mood]).slice(0,4));
-  if(!sample){local();return}
+  const kw=$("kw").value.trim(),mood=S.mood,local=()=>fillList($("ideas"),localIdeas(mood,kw));
+  if(!sample){local();$("think").textContent="再想幾句";return}
   $("think").disabled=true;$("think").textContent="想一下…";
   try{
-    const r=await sample.json(`你是溫柔的文案小幫手。請用繁體中文（台灣用語）寫 6 句適合發在 IG 限時動態上的短句，每句 8 到 20 字，可以用一個換行(\\n)分成兩行。語氣溫柔、自然、不浮誇，不要 hashtag、不要 emoji。心情主題：「${mood}」。${kw?`今天的關鍵字：「${kw}」，請自然融入。`:""}只回傳 JSON 字串陣列。`,{modelTier:"quick"});
+    const r=await sample.json(`你是溫柔的文案小幫手。請用繁體中文（台灣用語）寫 6 句適合發在 IG 限時動態上的短句，每句 8 到 20 字，可以用一個換行(\\n)分成兩行。語氣溫柔、自然、不浮誇，不要 hashtag、不要 emoji。心情主題：「${mood}」。${kw?`今天的關鍵字：「${kw}」，請自然融入。`:""}不要和這些重複：${[...seen].slice(-12).join("／")}。只回傳 JSON 字串陣列。`,{modelTier:"quick",cache:false});
     const arr=(Array.isArray(r)?r:[]).filter(x=>typeof x=="string").slice(0,6);
-    arr.length?fillList($("ideas"),arr):local();
+    arr.length?(arr.forEach(x=>seen.add(x)),fillList($("ideas"),arr)):local();
   }catch(e){local();toast("先給你內建的句子")}
-  $("think").disabled=false;$("think").textContent="幫我想";
+  $("think").disabled=false;$("think").textContent="再想幾句";
 };
 
 // rendering
