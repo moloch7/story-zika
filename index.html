@@ -115,8 +115,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .sw .clear{background:repeating-conic-gradient(#d9d2d5 0 25%,#fff 0 50%) 0 0/10px 10px}
 .sw label{position:relative;width:32px;height:32px;border-radius:50%;background:conic-gradient(#f66,#fc6,#6c6,#6cf,#96f,#f6c,#f66);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.presets button{border-radius:18px;min-height:76px;font-size:15px;line-height:1.3;border:0;padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.presets button{border-radius:16px;padding:8px 8px 6px;min-height:0;display:flex;flex-direction:column;gap:4px;align-items:stretch;background:light-dark(#f4ece7,#2e2229);border-color:transparent}
+.presets .th{height:74px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:repeating-conic-gradient(light-dark(#e9dfe3,#3a2c34) 0 25%,light-dark(#f7f1f3,#30242b) 0 50%) 0 0/12px 12px}
+.presets .th.ph{background:linear-gradient(135deg,#c9a990,#7d8fa3)}
+.presets img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.presets img[src=""]{visibility:hidden}
+.presets .pn{font-size:13px;color:var(--ink);text-align:center}
 .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
 .icons button{min-height:52px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--bg);border-color:transparent;font-size:13px;color:var(--mute)}
 .icons button[aria-pressed=true]{background:var(--accSoft);border-color:var(--acc);color:var(--acc)}
@@ -128,6 +133,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .subtabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .sub[hidden]{display:none}
 .sub>h3:first-child{margin-top:0}
+.pcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 12px;padding:0 18px 2px}.pcats::-webkit-scrollbar{display:none}
+.pcats button{flex:none;min-height:36px;padding:0 12px;font-size:14px;display:inline-flex;gap:5px;align-items:center}
+.pcats small{font-size:11px;opacity:.7}
 .small{font-size:13px;color:var(--mute);margin:10px 0 0}
 .credit{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
 @media(max-width:820px){.stage{padding:8px 0 6px;box-shadow:0 8px 12px -10px rgba(80,30,50,.25)}.top{display:none}.quick{flex-wrap:nowrap;gap:6px;margin:0;padding:0}.quick .seg button{min-width:34px;padding:0 7px}.morebtn{padding:0 8px 0 10px}.copyfab{padding:0 12px 0 10px}.qbar{margin-top:8px;align-items:center}.quick::-webkit-scrollbar{display:none}.quick .seg,.quick .seg.wide{flex:none}.tabs button{min-height:50px}.grid{grid-template-columns:minmax(0,1fr);gap:0}.preview{height:27vh;min-height:210px;border-radius:20px}.side{padding-top:6px}.top p{display:none}}
@@ -242,7 +250,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
    </div>
 
    <div class="panel" data-tab="風格" hidden>
-    <h3>一鍵換風格 <small>套用後還能到「裝飾」「顏色」細調</small></h3>
+    <h3>一鍵換風格 <small>共 50 款，先選分類</small></h3>
+    <div class="pcats" id="pcats"></div>
     <div class="presets" id="presets"></div>
     <div class="tweak" id="tweak">
      <div class="mg"><span>邊角</span><div class="chips" id="radQ2"></div></div>
@@ -292,32 +301,67 @@ const MOODS={
 const TEMPLATES=[
  "{k}的日子\n也要好好的","今天的{k}\n剛剛好","和{k}一起\n慢慢來","把{k}收進心裡\n慢慢珍藏","有{k}的地方\n就是小確幸","{k}教會我\n慢一點也沒關係","今天的關鍵字：{k}","因為{k}\n今天變得不一樣","{k}陪我\n度過這一天","願{k}\n溫柔地包圍你","一點{k}\n一點溫柔","{k}和我\n都在慢慢長大","想把{k}\n分享給你","今天也被{k}\n療癒了","{k}，是今天的禮物","記住今天的{k}","在{k}裡\n找到自己的節奏","{k}的溫度\n剛剛好","有時候\n{k}就是答案","把{k}\n織進今天的心情裡","{k}時光\n請勿打擾","謝謝{k}\n讓我笑了","帶著{k}\n繼續往前走","今天的幸福\n是{k}的形狀"];
 const PRESETS=[
- {n:"編織溫柔",s:{font:0,weight:400,fg:"#7b3b55",fgA:100,bg:"#fff3e6",bgA:92,bgStyle:"box",rad:40,frame:"stitch",fc:"#b83f72",fcA:100,fx:"none",ico:"yarn",icoPos:"tl",icoC:"#e58aa8"}},
- {n:"毛線紋卡",s:{font:0,weight:700,fg:"#7b3b55",fgA:100,bg:"#fbe6ec",bg2:"#f5d3de",pat:"knit",bgA:100,bgStyle:"box",rad:30,frame:"stitch",fc:"#ffffff",fcA:100,fx:"outline",fxc:"#ffffff",ico:"heart",icoPos:"br",icoC:"#b8466f"}},
- {n:"夕陽漸層",s:{font:3,weight:700,fg:"#ffffff",fgA:100,bg:"#f3a683",bg2:"#c56cf0",pat:"grad",bgA:100,bgStyle:"box",rad:50,frame:"none",fx:"shadow",fxc:"#2b1a24",ico:"spark",icoPos:"diag",icoC:"#ffffff"}},
- {n:"白字照片用",s:{font:3,weight:700,fg:"#ffffff",fgA:100,bg:"clear",bgA:0,bgStyle:"none",frame:"none",fx:"shadow",fxc:"#2b1a24"}},
- {n:"IG 逐行底",s:{font:3,weight:700,fg:"#2b1a24",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"line",rad:30,frame:"none",fx:"none"}},
- {n:"手寫日記",s:{font:2,weight:400,fg:"#3d5a80",fgA:100,bg:"#ffffff",bgA:85,bgStyle:"box",rad:10,frame:"tape",fc:"#e9a23b",fcA:70,fx:"none"}},
- {n:"深夜低語",s:{font:4,weight:400,fg:"#f7c6d4",fgA:100,bg:"#2b1a24",bgA:80,bgStyle:"box",rad:50,frame:"line",fc:"#f7c6d4",fcA:60,fx:"none"}},
- {n:"直排詩句",s:{font:7,weight:400,fg:"#2b1a24",fgA:100,bg:"#f2e3c6",bgA:90,bgStyle:"box",rad:0,frame:"double",fc:"#7b5a46",fcA:80,fx:"none",dir:"v"}},
- {n:"極簡黑白",s:{font:3,weight:900,fg:"#000000",bg:"#ffffff",bgStyle:"box",rad:0,frame:"none"}},
- {n:"IG 黑標籤",s:{font:3,weight:700,fg:"#ffffff",bg:"#000000",bgStyle:"line",rad:0,frame:"none"}},
- {n:"報紙標題",s:{font:4,weight:900,fg:"#2b1a24",bg:"#f5f1ec",bgStyle:"box",rad:0,frame:"double",fc:"#2b1a24"}},
- {n:"便利貼",s:{font:1,weight:400,fg:"#4a4245",bg:"#fff3b0",bgStyle:"box",rad:4,frame:"none",fx:"none"}},
- {n:"牛皮紙標籤",s:{font:2,weight:400,fg:"#4a4245",bg:"#e8d3b0",bgStyle:"box",rad:10,frame:"stitch",fc:"#7b5a46"}},
- {n:"文青直排",s:{font:5,weight:400,fg:"#4a4245",bg:"#f5f1ec",bgStyle:"box",rad:0,frame:"line",fc:"#8c827b",dir:"v"}},
- {n:"復古膠囊",s:{font:6,weight:700,fg:"#ffffff",bg:"#d97941",bgStyle:"box",rad:100,frame:"none"}},
- {n:"薄荷清新",s:{font:0,weight:700,fg:"#1f3a5f",bg:"#b5e3d8",bgStyle:"box",rad:20,frame:"corner",fc:"#1f3a5f",ico:"leaf",icoPos:"tl",icoC:"#5c6b3a"}},
- {n:"夜空星星",s:{font:4,weight:400,fg:"#fff3b0",bg:"#1f3a5f",bg2:"#5b3f8c",pat:"grad",bgStyle:"box",rad:24,frame:"none",fx:"glow",fxc:"#f2d15c",ico:"star",icoPos:"diag",icoC:"#fff3b0"}},
- {n:"格紋野餐",s:{font:1,weight:400,fg:"#a4161a",bg:"#ffffff",bg2:"#f7c6d4",pat:"check",bgStyle:"box",rad:16,frame:"line",fc:"#a4161a"}},
- {n:"圓點甜心",s:{font:1,weight:400,fg:"#b8466f",bg:"#ffffff",bg2:"#fde2e4",pat:"dots",bgStyle:"box",rad:60,frame:"stitch",fc:"#f08fb2",ico:"heart",icoPos:"br",icoC:"#e05a8a"}},
- {n:"條紋水手",s:{font:6,weight:700,fg:"#1f3a5f",bg:"#ffffff",bg2:"#e4ecf5",pat:"stripe",bgStyle:"box",rad:0,frame:"line",fc:"#1f3a5f"}},
- {n:"白框照片用",s:{font:0,weight:700,fg:"#ffffff",bg:"clear",bgStyle:"none",rad:0,frame:"line",fc:"#ffffff",fx:"shadow",fxc:"#2b1a24"}},
- {n:"粉彩漸層",s:{font:3,weight:700,fg:"#ffffff",bg:"#fbc2eb",bg2:"#a6c1ee",pat:"grad",bgStyle:"box",rad:100,frame:"none",fx:"shadow",fxc:"#8e72c7"}},
- {n:"雲朵晚安",s:{font:0,weight:400,fg:"#3d5a80",bg:"#e4ecf5",bgStyle:"box",rad:50,frame:"none",ico:"moon",icoPos:"top",icoC:"#f2d15c"}},
- {n:"花園小卡",s:{font:7,weight:400,fg:"#5c6b3a",bg:"#e5ede0",bgStyle:"box",rad:8,frame:"double",fc:"#9aae7c",ico:"flower",icoPos:"ends",icoC:"#f08fb2"}},
- {n:"粉圓可愛",s:{font:1,weight:400,fg:"#b83f72",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"box",rad:100,frame:"none",fx:"outline",fxc:"#ffffff"}},
- {n:"霧面透明",s:{font:0,weight:700,fg:"#ffffff",fgA:100,bg:"#ffffff",bgA:28,bgStyle:"box",rad:40,frame:"line",fc:"#ffffff",fcA:70,fx:"none"}}];
+ /* 溫柔手作 */
+ {n:"毛線吊牌",c:"溫柔手作",s:{font:0,weight:700,fg:"#7b3b55",bg:"#fbe6ec",bgStyle:"tag",frame:"none",fc:"#b8466f",ico:"yarn",icoPos:"br",icoC:"#e58aa8"}},
+ {n:"縫線小卡",c:"溫柔手作",s:{font:0,weight:400,fg:"#7b3b55",bg:"#fff3e6",bgA:95,rad:40,frame:"stitch",fc:"#b8466f",ico:"yarn",icoPos:"tl",icoC:"#e58aa8"}},
+ {n:"毛線紋卡",c:"溫柔手作",s:{font:0,weight:700,fg:"#7b3b55",bg:"#fbe6ec",bg2:"#f5d3de",pat:"knit",rad:30,frame:"none",fx:"outline",fxc:"#ffffff"}},
+ {n:"紙膠帶日記",c:"溫柔手作",s:{font:2,weight:400,fg:"#3d5a80",bg:"#ffffff",bgA:90,rad:6,frame:"tape",fc:"#e9a23b",fcA:70}},
+ {n:"棒針手帳",c:"溫柔手作",s:{font:2,weight:400,fg:"#4a4245",bg:"#f5f1ec",rad:8,frame:"bar",fc:"#c79a6b",align:"left",ico:"needle",icoPos:"br",icoC:"#c79a6b"}},
+ {n:"手寫螢光筆",c:"溫柔手作",s:{font:2,weight:400,fg:"#4a4245",bg:"#f7c6d4",bgA:80,bgStyle:"marker",frame:"none"}},
+ {n:"編織直排",c:"溫柔手作",s:{font:0,weight:400,fg:"#7b3b55",bg:"#fff3e6",rad:20,frame:"stitch",fc:"#c79a6b",dir:"v"}},
+ /* 簡約俐落 */
+ {n:"極簡黑白",c:"簡約俐落",s:{font:3,weight:900,fg:"#000000",bg:"#ffffff",rad:0,frame:"none"}},
+ {n:"IG 黑標籤",c:"簡約俐落",s:{font:3,weight:700,fg:"#ffffff",bg:"#000000",bgStyle:"line",rad:0,frame:"none"}},
+ {n:"上下線標題",c:"簡約俐落",s:{font:3,weight:700,fg:"#2b1a24",bg:"clear",bgStyle:"none",frame:"rules",fc:"#2b1a24",ls:18,lh:170}},
+ {n:"左線引言",c:"簡約俐落",s:{font:3,weight:400,fg:"#2b1a24",bg:"#ffffff",bgA:92,rad:0,frame:"bar",fc:"#2b1a24",align:"left"}},
+ {n:"錯位黑白",c:"簡約俐落",s:{font:6,weight:700,fg:"#000000",bg:"#ffffff",rad:0,frame:"offset",fc:"#000000"}},
+ {n:"空心大字",c:"簡約俐落",s:{font:3,weight:900,fg:"#2b1a24",bg:"clear",bgStyle:"none",frame:"none",fx:"hollow",ls:10}},
+ {n:"灰調膠囊",c:"簡約俐落",s:{font:6,weight:700,fg:"#ffffff",bg:"#8c827b",rad:100,frame:"none"}},
+ /* 可愛甜美 */
+ {n:"對話泡泡",c:"可愛甜美",s:{font:1,weight:400,fg:"#b8466f",bg:"#ffffff",bgStyle:"bubble",rad:60,frame:"none"}},
+ {n:"愛心膠囊",c:"可愛甜美",s:{font:1,weight:400,fg:"#ffffff",bg:"#f08fb2",rad:100,frame:"none",ico:"heart",icoPos:"diag",icoC:"#e05a8a"}},
+ {n:"圓點甜心",c:"可愛甜美",s:{font:1,weight:400,fg:"#b8466f",bg:"#ffffff",bg2:"#fde2e4",pat:"dots",rad:40,frame:"stitch",fc:"#f08fb2"}},
+ {n:"粉圓立體字",c:"可愛甜美",s:{font:1,weight:400,fg:"#ffffff",bg:"clear",bgStyle:"none",frame:"none",fx:"3d",fxc:"#e05a8a"}},
+ {n:"星星頂冠",c:"可愛甜美",s:{font:1,weight:400,fg:"#5b3f8c",bg:"#e6dcf5",rad:50,frame:"none",ico:"star",icoPos:"top",icoC:"#f2d15c",icoS:120}},
+ {n:"格紋野餐",c:"可愛甜美",s:{font:1,weight:400,fg:"#a4161a",bg:"#ffffff",bg2:"#f7c6d4",pat:"check",rad:16,frame:"line",fc:"#a4161a"}},
+ {n:"檸檬螢光",c:"可愛甜美",s:{font:1,weight:400,fg:"#3d5a80",bg:"#fff3b0",bgStyle:"marker",frame:"none",ico:"spark",icoPos:"ends",icoC:"#e9a23b"}},
+ /* 文青復古 */
+ {n:"報紙標題",c:"文青復古",s:{font:4,weight:900,fg:"#2b1a24",bg:"#f5f1ec",rad:0,frame:"double",fc:"#2b1a24"}},
+ {n:"直排詩句",c:"文青復古",s:{font:7,weight:400,fg:"#2b1a24",bg:"#f2e3c6",bgA:90,rad:0,frame:"line",fc:"#7b5a46",dir:"v"}},
+ {n:"書頁札記",c:"文青復古",s:{font:5,weight:400,fg:"#4a4245",bg:"#f5f1ec",bg2:"#e8e2dc",pat:"stripe",rad:0,frame:"corner",fc:"#7b5a46"}},
+ {n:"復古錯位",c:"文青復古",s:{font:4,weight:700,fg:"#7b5a46",bg:"#fff3e6",rad:0,frame:"offset",fc:"#d97941"}},
+ {n:"深夜低語",c:"文青復古",s:{font:4,weight:400,fg:"#f7c6d4",bg:"#2b1a24",bgA:85,rad:20,frame:"line",fc:"#f7c6d4",fcA:60}},
+ {n:"牛皮紙吊牌",c:"文青復古",s:{font:2,weight:400,fg:"#4a4245",bg:"#e8d3b0",bgStyle:"tag",frame:"none",fc:"#7b5a46"}},
+ {n:"打字機",c:"文青復古",s:{font:7,weight:400,fg:"#4a4245",bg:"clear",bgStyle:"none",frame:"rules",fc:"#7b5a46",ls:14,align:"left"}},
+ /* 照片疊字 */
+ {n:"白字陰影",c:"照片疊字",s:{font:3,weight:700,fg:"#ffffff",bg:"clear",bgStyle:"none",frame:"none",fx:"shadow",fxc:"#2b1a24"}},
+ {n:"黑字描白",c:"照片疊字",s:{font:3,weight:900,fg:"#2b1a24",bg:"clear",bgStyle:"none",frame:"none",fx:"outline",fxc:"#ffffff"}},
+ {n:"粉色光暈",c:"照片疊字",s:{font:0,weight:700,fg:"#ffffff",bg:"clear",bgStyle:"none",frame:"none",fx:"glow",fxc:"#f08fb2"}},
+ {n:"半透黑底",c:"照片疊字",s:{font:3,weight:700,fg:"#ffffff",bg:"#000000",bgA:45,bgStyle:"line",rad:20,frame:"none"}},
+ {n:"霧面透明",c:"照片疊字",s:{font:0,weight:700,fg:"#ffffff",bg:"#ffffff",bgA:28,rad:40,frame:"line",fc:"#ffffff",fcA:70}},
+ {n:"四角取景",c:"照片疊字",s:{font:4,weight:700,fg:"#ffffff",bg:"clear",bgStyle:"none",frame:"corner",fc:"#ffffff",fx:"shadow",fxc:"#2b1a24"}},
+ {n:"白色空心",c:"照片疊字",s:{font:3,weight:900,fg:"#ffffff",bg:"clear",bgStyle:"none",frame:"none",fx:"hollow",ls:8}},
+ /* 漸層夢幻 */
+ {n:"夕陽膠囊",c:"漸層夢幻",s:{font:3,weight:700,fg:"#ffffff",bg:"#f3a683",bg2:"#c56cf0",pat:"grad",rad:100,frame:"none",fx:"shadow",fxc:"#2b1a24"}},
+ {n:"夜空星星",c:"漸層夢幻",s:{font:4,weight:400,fg:"#fff3b0",bg:"#1f3a5f",bg2:"#5b3f8c",pat:"grad",rad:24,frame:"none",fx:"glow",fxc:"#f2d15c",ico:"star",icoPos:"diag",icoC:"#fff3b0"}},
+ {n:"薰衣草泡泡",c:"漸層夢幻",s:{font:0,weight:400,fg:"#5b3f8c",bg:"#e0c3fc",bg2:"#8ec5fc",pat:"grad",bgStyle:"bubble",rad:50,frame:"none"}},
+ {n:"蜜桃吊牌",c:"漸層夢幻",s:{font:1,weight:400,fg:"#ffffff",bg:"#ffecd2",bg2:"#fcb69f",pat:"grad",bgStyle:"tag",frame:"none",fc:"#d97941",fx:"shadow",fxc:"#d97941"}},
+ {n:"漸層錯位",c:"漸層夢幻",s:{font:6,weight:700,fg:"#ffffff",bg:"#fbc2eb",bg2:"#a6c1ee",pat:"grad",rad:0,frame:"offset",fc:"#5b3f8c"}},
+ {n:"粉彩立體",c:"漸層夢幻",s:{font:1,weight:400,fg:"#ffffff",bg:"#a1c4fd",bg2:"#c2e9fb",pat:"grad",rad:30,frame:"none",fx:"3d",fxc:"#7aa0c4"}},
+ {n:"深海上下線",c:"漸層夢幻",s:{font:4,weight:400,fg:"#ffffff",bg:"#30cfd0",bg2:"#330867",pat:"grad",rad:0,frame:"rules",fc:"#30cfd0",ls:12}},
+ /* 季節節日 */
+ {n:"聖誕快樂",c:"季節節日",s:{font:4,weight:700,fg:"#ffffff",bg:"#a4161a",rad:16,frame:"double",fc:"#f2d15c",ico:"star",icoPos:"tl",icoC:"#f2d15c"}},
+ {n:"聖誕吊牌",c:"季節節日",s:{font:0,weight:700,fg:"#ffffff",bg:"#2f5d3a",bgStyle:"tag",frame:"none",fc:"#e8505b",ico:"star",icoPos:"br",icoC:"#f2d15c"}},
+ {n:"新年紅包",c:"季節節日",s:{font:7,weight:700,fg:"#f2d15c",bg:"#a4161a",rad:8,frame:"double",fc:"#f2d15c",dir:"v"}},
+ {n:"情人節泡泡",c:"季節節日",s:{font:1,weight:400,fg:"#ffffff",bg:"#e05a8a",bgStyle:"bubble",rad:60,frame:"none",ico:"heart",icoPos:"tl",icoC:"#f7c6d4"}},
+ {n:"春日櫻花",c:"季節節日",s:{font:0,weight:400,fg:"#8e2c4f",bg:"#fde2e4",bg2:"#ffffff",pat:"dots",rad:40,frame:"none",ico:"flower",icoPos:"ends",icoC:"#f08fb2"}},
+ {n:"夏日海洋",c:"季節節日",s:{font:3,weight:700,fg:"#1f3a5f",bg:"#bcd4ea",bg2:"#ffffff",pat:"stripe",rad:30,frame:"none",ico:"cloud",icoPos:"top",icoC:"#7aa0c4"}},
+ {n:"秋天楓紅",c:"季節節日",s:{font:5,weight:400,fg:"#7b5a46",bg:"#ffe8cc",rad:4,frame:"bar",fc:"#d97941",align:"left",ico:"leaf",icoPos:"br",icoC:"#d97941"}},
+ {n:"冬日圍巾",c:"季節節日",s:{font:0,weight:700,fg:"#ffffff",bg:"#8e2c4f",bg2:"#a4161a",pat:"knit",rad:30,frame:"stitch",fc:"#8e2c4f",ico:"yarn",icoPos:"br",icoC:"#f7c6d4"}}
+];
+const PCATS=["溫柔手作","簡約俐落","可愛甜美","文青復古","照片疊字","漸層夢幻","季節節日"];
+{const M={"編織溫柔":"溫柔手作","毛線紋卡":"溫柔手作","牛皮紙標籤":"溫柔手作","花園小卡":"溫柔手作","IG 逐行底":"簡約俐落","極簡黑白":"簡約俐落","IG 黑標籤":"簡約俐落","薄荷清新":"簡約俐落","條紋水手":"簡約俐落","便利貼":"可愛甜美","格紋野餐":"可愛甜美","圓點甜心":"可愛甜美","雲朵晚安":"可愛甜美","粉圓可愛":"可愛甜美","手寫日記":"文青復古","深夜低語":"文青復古","直排詩句":"文青復古","報紙標題":"文青復古","文青直排":"文青復古","復古膠囊":"文青復古","白字照片用":"照片疊字","白框照片用":"照片疊字","霧面透明":"照片疊字","夕陽漸層":"漸層夢幻","夜空星星":"漸層夢幻","粉彩漸層":"漸層夢幻"};
+ PRESETS.forEach(p=>{p.c=p.c||M[p.n]||"簡約俐落"})}
 const DEF={text:"",font:0,weight:400,size:76,lh:150,ls:6,pad:90,align:"center",dir:"h",fg:"#2b1a24",fgA:100,bg:"#ffffff",bgA:100,bgStyle:"box",rad:40,fx:"none",fxc:"#ffffff",frame:"stitch",fc:"#b83f72",fcA:100,mode:"sticker",page:"#f7d9e1",mood:"編織手作",tab:"文字",pv:"checker",hw:"",hl:"#e9a23b",pat:"solid",bg2:"#f7d9e1",pageStyle:"solid",page2:"",ico:"none",icoPos:"tl",icoC:"#b8466f",icoS:100};
 const $=id=>document.getElementById(id);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -379,13 +423,13 @@ chips("qAlign",[["left",AL("M4 6h16M4 10h10M4 14h16M4 18h10")],["center",AL("M4 
 $("qAlign").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",["靠左","置中","靠右"][i]));
 $("more").onclick=()=>{const o=$("morebox").hidden;$("morebox").hidden=!o;$("more").setAttribute("aria-expanded",o)};
 chips("qDir",[["h","橫排"],["v","直排"]],"dir",()=>{});
-chips("bgStyle",[["box","一整塊"],["line","一行一條"],["none","不要底色"]],"bgStyle");
-chips("fx",[["none","不加"],["shadow","柔和陰影"],["outline","描邊"],["glow","微微發光"]],"fx");
+chips("bgStyle",[["box","一整塊"],["line","一行一條"],["marker","螢光筆"],["bubble","對話框"],["tag","吊牌"],["none","不要底色"]],"bgStyle");
+chips("fx",[["none","不加"],["shadow","柔和陰影"],["outline","描邊"],["glow","微微發光"],["hollow","空心字"],["3d","立體字"]],"fx");
 chips("radQ",[[0,"直角"],[12,"小圓角"],[40,"圓角"],[100,"膠囊"]],"rad");
 chips("radQ2",[[0,"直角"],[12,"小圓角"],[40,"圓角"],[100,"膠囊"]],"rad");
-chips("frame2",[["none","不加"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四角"],["tape","膠帶"]],"frame");
+chips("frame2",[["none","不加"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四角"],["tape","膠帶"],["offset","錯位"],["rules","上下線"],["bar","左直線"]],"frame");
 
-chips("frame",[["none","不加框"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四個角"],["tape","紙膠帶"]],"frame");
+chips("frame",[["none","不加框"],["stitch","縫線"],["line","細線"],["double","雙線"],["corner","四個角"],["tape","紙膠帶"],["offset","錯位色塊"],["rules","上下線"],["bar","左側直線"]],"frame");
 chips("qMode",[["sticker","文字周邊"],["story","9:16"],["portrait","4:5"],["square","1:1"],["wide","16:9"]],"mode");
 swatch("fg",FG,"fg");swatch("bg",BG,"bg");swatch("fc",FC,"fc");swatch("fxc",PAL,"fxc");
 swatch("hl",PAL,"hl");
@@ -406,11 +450,25 @@ $("txt").oninput=()=>{S.text=$("txt").value;go()};
 $("hw").value=S.hw;$("hw").oninput=()=>{S.hw=$("hw").value;go()};
 $("clear").onclick=()=>{$("txt").value="";S.text="";$("txt").focus();go()};
 // presets & favs
-$("presets").innerHTML=PRESETS.map((p,i)=>{const s=p.s,F=FONTS[s.font],r=s.rad??40;
-  const see=s.bg=="clear"||(s.bgA??100)<60;const bg=see?"linear-gradient(135deg,#c9a990,#7d8fa3)":s.pat=="grad"?`linear-gradient(135deg,${s.bg},${s.bg2})`:s.pat=="dots"?`radial-gradient(${s.bg2} 22%,transparent 24%) 0 0/12px 12px,${s.bg}`:s.pat=="check"?`repeating-linear-gradient(0deg,${s.bg2}88 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,${s.bg2}88 0 6px,${s.bg} 6px 12px)`:s.pat=="stripe"?`repeating-linear-gradient(0deg,${s.bg2} 0 5px,${s.bg} 5px 12px)`:s.pat=="knit"?`repeating-linear-gradient(60deg,${s.bg2} 0 3px,transparent 3px 9px),repeating-linear-gradient(-60deg,${s.bg2} 0 3px,${s.bg} 3px 9px)`:s.bg;
-  const bd={stitch:`2px dashed ${s.fc}`,line:`1.5px solid ${s.fc}`,double:`4px double ${s.fc}`,corner:`2px solid ${s.fc}`}[s.frame]||"0";
-  return `<button data-i="${i}" style="font-family:'${F.f}';font-weight:${s.weight};color:${s.fg};background:${bg};border-radius:${Math.round(r*.3)}px;outline:${bd};outline-offset:-7px;${s.dir=="v"?"writing-mode:vertical-rl;":""}${s.fx=="shadow"||see?"text-shadow:0 1px 4px rgba(0,0,0,.45);":""}">${p.n}</button>`}).join("");
-$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;S=Object.assign(S,{dir:"h",rad:40,pat:"solid",ico:"none",fx:"none",frame:"none",bgStyle:"box",fgA:100,bgA:100,fcA:100},PRESETS[b.dataset.i].s);weights();sync();go();toast("已套用「"+PRESETS[b.dataset.i].n+"」，下面可以改邊角")};
+const THUMB={},TTXT="今天也要\n好好的",PRESET_BASE={dir:"h",rad:40,pat:"solid",ico:"none",icoPos:"tl",icoS:100,fx:"none",frame:"none",bgStyle:"box",fgA:100,bgA:100,fcA:100,align:"center",ls:6,lh:150,pad:90};
+const tcv=document.createElement("canvas"),tcx=tcv.getContext("2d");
+async function makeThumbs(idx){
+  const need=idx.filter(i=>!THUMB[i]);if(!need.length)return;
+  try{await Promise.all([...new Set(need.map(i=>PRESETS[i].s.font))].map(f=>Promise.all([400,700,900].map(w=>document.fonts.load(`${w} 60px "${FONTS[f].f}"`,TTXT+"︒")))))}catch(e){}
+  const save=S,scv=cv,scx=cx;
+  try{cv=tcv;cx=tcx;
+    need.forEach(i=>{S=Object.assign({},save,PRESET_BASE,PRESETS[i].s,{mode:"sticker",size:70,hw:""});drawCard(TTXT);THUMB[i]=cv.toDataURL("image/png")});
+  }finally{S=save;cv=scv;cx=scx}
+  need.forEach(i=>{const im=document.querySelector(`#presets button[data-i="${i}"] img`);if(im)im.src=THUMB[i]});
+}
+function drawPresets(){const cat=S.pcat||"全部";
+  $("pcats").innerHTML=["全部",...PCATS].map(c=>`<button data-v="${c}" aria-pressed="${c==cat}">${c}<small>${c=="全部"?PRESETS.length:PRESETS.filter(p=>p.c==c).length}</small></button>`).join("");
+  const idx=PRESETS.map((p,i)=>i).filter(i=>cat=="全部"||PRESETS[i].c==cat);
+  $("presets").innerHTML=idx.map(i=>`<button data-i="${i}"><span class="th${PRESETS[i].s.bg=="clear"||(PRESETS[i].s.bgA??100)<60||(PRESETS[i].s.bgStyle=="none")?" ph":""}"><img alt="" src="${THUMB[i]||""}"></span><span class="pn">${esc(PRESETS[i].n)}</span></button>`).join("");
+  makeThumbs(idx);}
+drawPresets();
+$("pcats").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.pcat=b.dataset.v;store("storycard2",S);drawPresets();$("presets").scrollTop=0};
+$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;S=Object.assign(S,PRESET_BASE,PRESETS[b.dataset.i].s);weights();sync();go();toast("已套用「"+PRESETS[b.dataset.i].n+"」，下面可以改邊角")};
 const STYLEKEYS=Object.keys(DEF).filter(k=>!["text","mood","tab","pv"].includes(k));
 function drawFavs(){
   $("favs").innerHTML=favs.map((f,i)=>`<button data-i="${i}" style="font-family:'${FONTS[f.font].f}';color:${f.fg};background:${f.bg=="clear"?"#9b8a93":f.bg}">收藏 ${i+1}</button>`).join("");
@@ -463,7 +521,7 @@ $("think").onclick=async()=>{
 };
 
 // rendering
-const cv=document.createElement("canvas"),cx=cv.getContext("2d");
+let cv=document.createElement("canvas"),cx=cv.getContext("2d");
 const P=d=>new Path2D(d);
 const ICONS={
  heart:{n:"愛心",p:P("M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z")},
@@ -509,8 +567,11 @@ function wrapH(text,max){
   return out;
 }
 function wrapV(text,n){const out=[];text.split("\n").forEach(p=>{const a=[...p];if(!a.length)out.push([]);for(let i=0;i<a.length;i+=n)out.push(a.slice(i,i+n))});return out}
+let GFS=60;
 function glyph(c,x,y){
-  if(S.fx=="outline"){cx.strokeText(c,x,y)}
+  if(S.fx=="hollow"){cx.strokeStyle=cx.fillStyle;cx.lineWidth=GFS*.032;cx.lineJoin="round";cx.strokeText(c,x,y);return}
+  if(S.fx=="3d"){const f=cx.fillStyle,o=GFS*.07;cx.fillStyle=S.fxc;cx.fillText(c,x+o,y+o);cx.fillStyle=f}
+  if(S.fx=="outline")cx.strokeText(c,x,y);
   cx.fillText(c,x,y);
 }
 function setFx(fs){
@@ -528,41 +589,57 @@ function hlMask(text){
 let ticket=0;
 async function go(){
   store("storycard2",S);const my=++ticket;
-  const F=FONTS[S.font],fs=S.size,font=`${S.weight} ${fs}px "${F.f}"`;
+  const F=FONTS[S.font],font=`${S.weight} ${S.size}px "${F.f}"`;
   const text=(S.text||$("txt").value||"").replace(/\s+$/,"")||" ";
-  const vt=S.dir=="v"?[...text].map(c=>VMAP[c]||c).join(""):text;
-  try{await document.fonts.load(font,vt)}catch(e){}
+  try{await document.fonts.load(font,[...text].map(c=>VMAP[c]||c).join("")+text)}catch(e){}
   if(my!==ticket)return;
+  drawCard(text);
+  $("out").src=cv.toDataURL("image/png");
+}
+function drawCard(text){
+  const F=FONTS[S.font],fs=S.size,font=`${S.weight} ${fs}px "${F.f}"`;
+  const vt=S.dir=="v"?[...text].map(c=>VMAP[c]||c).join(""):text;
   const SIZES={story:[1080,1920],portrait:[1080,1350],square:[1080,1080],wide:[1920,1080]},story=S.mode!="sticker",W=story?SIZES[S.mode][0]:1080,FH=story?SIZES[S.mode][1]:0;
   cx.font=font;
-  const pad=fs*S.pad/100,lh=fs*S.lh/100,gap=S.frame=="none"?0:fs*.28;
+  GFS=fs;
+  const pad=fs*S.pad/100,lh=fs*S.lh/100,gap=S.frame=="none"||S.frame=="offset"?0:S.frame=="bar"?fs*.22:fs*.28;
+  const tagX=S.bgStyle=="tag"?fs*.75:0,off=S.frame=="offset"?fs*.16:0;
   const hasIco=S.ico!="none",isz=fs*.8*S.icoS/100,corner=hasIco&&["tl","br","diag"].includes(S.icoPos);
   const topExtra=hasIco&&S.icoPos=="top"?isz*1.15:0,sideExtra=hasIco&&S.icoPos=="ends"?isz*1.3:0;
-  const margin=Math.max(fs*.45,corner?isz*.6:0);
+  const margin=Math.max(fs*.45,corner?isz*.6:0,S.bgStyle=="bubble"?fs*.75:0,S.bgStyle=="tag"?fs*.6:0)+off;
   const mask=hlMask(text);let mi=0;
   let bw,bh,cols,lines,widths;
   if(S.dir=="v"){
     const maxH=story?FH-480:960,n=Math.max(1,Math.floor((maxH+S.ls)/(fs+S.ls)));
     cols=wrapV(vt,n);const longest=Math.max(1,...cols.map(c=>c.length));
-    bw=cols.length*lh-(lh-fs)+pad*2+sideExtra*2;bh=longest*(fs+S.ls)-S.ls+pad*1.6+topExtra;
+    bw=cols.length*lh-(lh-fs)+pad*2+sideExtra*2+tagX;bh=longest*(fs+S.ls)-S.ls+pad*1.6+topExtra;
   }else{
     lines=wrapH(text,(story?W-200:W-160)-pad*2+fs);widths=lines.map(measure);
-    bw=Math.max(...widths,fs)+pad*2+sideExtra*2;bh=lines.length*lh-(lh-fs)+pad*1.6+fs*.1+topExtra;
+    bw=Math.max(...widths,fs)+pad*2+sideExtra*2+tagX;bh=lines.length*lh-(lh-fs)+pad*1.6+fs*.1+topExtra;
   }
   const CW=story?W:Math.ceil(bw+(gap+margin)*2),H=story?FH:Math.ceil(bh+(gap+margin)*2);
   cv.width=CW;cv.height=H;cx.clearRect(0,0,CW,H);
   if(story){if(S.pageStyle=="grad"){const g=cx.createLinearGradient(0,0,CW*.4,H);g.addColorStop(0,S.page2||mix(S.page,.55));g.addColorStop(1,S.page);cx.fillStyle=g}else cx.fillStyle=S.page;cx.fillRect(0,0,CW,H)}
   const bx=(CW-bw)/2,by=(H-bh)/2,r=Math.min(bw,bh)/2*S.rad/100;
   const bgFill=S.bg=="clear"||S.bgA==0?null:patFill(bx,by,bw,bh,fs),bgA=S.bgA/100;
-  if(bgFill&&S.bgStyle=="box"){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();cx.roundRect(bx,by,bw,bh,r);cx.fill();cx.restore()}
+  if(off){cx.save();cx.globalAlpha=S.fcA/100;cx.fillStyle=S.fc;cx.beginPath();cx.roundRect(bx+off,by+off,bw,bh,r);cx.fill();cx.restore()}
+  if(bgFill&&(S.bgStyle=="box"||S.bgStyle=="bubble")){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();cx.roundRect(bx,by,bw,bh,r);
+    if(S.bgStyle=="bubble"){const tx=bx+Math.max(bw*.18,r*.6);cx.moveTo(tx,by+bh-1);cx.lineTo(tx+fs*.6,by+bh-1);cx.lineTo(tx-fs*.15,by+bh+fs*.6);cx.closePath()}
+    cx.fill();cx.restore()}
+  if(bgFill&&S.bgStyle=="tag"){const cy=by+bh/2,hx=bx+tagX*.62,rr=Math.min(fs*.2,bh*.1);cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();
+    cx.moveTo(bx+tagX,by);cx.arcTo(bx+bw,by,bx+bw,by+bh,rr);cx.arcTo(bx+bw,by+bh,bx,by+bh,rr);cx.lineTo(bx+tagX,by+bh);cx.lineTo(bx,cy);cx.closePath();cx.fill();
+    cx.globalCompositeOperation="destination-out";cx.globalAlpha=1;cx.beginPath();cx.arc(hx,cy,fs*.13,0,7);cx.fill();cx.restore();
+    cx.save();cx.strokeStyle=S.fc;cx.globalAlpha=S.fcA/100;cx.lineWidth=Math.max(3,fs*.045);cx.lineCap="round";cx.beginPath();cx.arc(hx,cy,fs*.19,0,7);cx.stroke();
+    cx.beginPath();cx.moveTo(hx-fs*.19,cy);cx.bezierCurveTo(bx-fs*.1,cy-fs*.1,bx-fs*.2,cy-fs*.7,bx-fs*.5,cy-fs*.55);cx.stroke();cx.restore()}
   cx.font=font;cx.textBaseline="alphabetic";
   const asc=fs*.88;
   if(S.dir=="v"){
     cx.textAlign="center";
     const longest=Math.max(1,...cols.map(c=>c.length)),colH=c=>c.length*(fs+S.ls)-S.ls;
     cols.forEach((col,i)=>{
-      const x=bx+bw-pad-sideExtra-fs/2-i*lh,inner=longest*(fs+S.ls)-S.ls;
+      const x=bx+bw-pad-sideExtra-fs/2-i*lh+(S.bgStyle=="tag"?0:0),inner=longest*(fs+S.ls)-S.ls;
       const y0=by+pad*.8+topExtra+(S.align=="center"?(inner-colH(col))/2:S.align=="right"?inner-colH(col):0);
+      if(bgFill&&S.bgStyle=="marker"&&col.length){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();cx.roundRect(x+fs*.02,y0-fs*.05,fs*.52,colH(col)+fs*.1,fs*.08);cx.fill();cx.restore()}
       if(bgFill&&S.bgStyle=="line"&&col.length){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;const p=fs*.18;cx.beginPath();cx.roundRect(x-fs/2-p,y0-p,fs+p*2,colH(col)+p*2,fs*.22*S.rad/50);cx.fill();cx.restore()}
       cx.save();setFx(fs);cx.globalAlpha=S.fgA/100;
       col.forEach((c,j)=>{cx.fillStyle=mask[mi++]?S.hl:S.fg;glyph(c,x,y0+j*(fs+S.ls)+asc)});cx.restore();
@@ -571,7 +648,8 @@ async function go(){
   }else{
     lines.forEach((l,i)=>{
       const w=widths[i],ly=by+pad*.8+topExtra+i*lh;
-      const lx=S.align=="left"?bx+pad+sideExtra:S.align=="right"?bx+bw-pad-sideExtra-w:(CW-w)/2;
+      const lx=S.align=="left"?bx+pad+sideExtra+tagX:S.align=="right"?bx+bw-pad-sideExtra-w:(CW-w)/2+tagX/2;
+      if(bgFill&&S.bgStyle=="marker"&&l.trim()){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;cx.beginPath();cx.roundRect(lx-fs*.12,ly+fs*.48,w+fs*.24,fs*.52,fs*.1);cx.fill();cx.restore()}
       if(bgFill&&S.bgStyle=="line"&&l.trim()){cx.save();cx.globalAlpha=bgA;cx.fillStyle=bgFill;const p=fs*.28;cx.beginPath();cx.roundRect(lx-p,ly-fs*.12,w+p*2,fs*1.28,fs*.22*S.rad/50);cx.fill();cx.restore()}
       cx.save();setFx(fs);cx.globalAlpha=S.fgA/100;
       let px=lx;for(const c of [...l]){cx.fillStyle=mask[mi++]?S.hl:S.fg;glyph(c,px,ly+asc);px+=cw(c)+S.ls}cx.restore();
@@ -585,6 +663,8 @@ async function go(){
   else if(S.frame=="double"){cx.lineWidth=lw*.6;const g=lw*2.4;cx.beginPath();cx.roundRect(fx,fy,fw,fh,fr);cx.stroke();cx.beginPath();cx.roundRect(fx+g,fy+g,fw-g*2,fh-g*2,Math.max(0,fr-g));cx.stroke()}
   else if(S.frame=="corner"){const c=fs*.7;cx.lineWidth=lw*1.2;
     [[fx,fy,1,1],[fx+fw,fy,-1,1],[fx,fy+fh,1,-1],[fx+fw,fy+fh,-1,-1]].forEach(([x,y,a,b])=>{cx.beginPath();cx.moveTo(x+a*c,y);cx.lineTo(x,y);cx.lineTo(x,y+b*c);cx.stroke()})}
+  else if(S.frame=="rules"){cx.lineWidth=lw*.6;[fy,fy+fh].forEach(y=>{cx.beginPath();cx.moveTo(fx,y);cx.lineTo(fx+fw,y);cx.stroke()});cx.lineWidth=lw*.3;[fy+lw*1.6,fy+fh-lw*1.6].forEach(y=>{cx.beginPath();cx.moveTo(fx,y);cx.lineTo(fx+fw,y);cx.stroke()})}
+  else if(S.frame=="bar"){cx.fillRect(fx,by,lw*1.8,bh)}
   else if(S.frame=="tape"){cx.globalAlpha*=.6;const tw=fs*1.8,th=fs*.55;
     [[fx+fs*.2,fy+fs*.05,-0.45],[fx+fw-fs*.2,fy+fs*.05,0.45]].forEach(([x,y,a])=>{cx.save();cx.translate(x,y);cx.rotate(a);cx.fillRect(-tw/2,-th/2,tw,th);cx.restore()})}
   cx.restore();
@@ -593,7 +673,7 @@ async function go(){
     if(S.icoPos=="br"||S.icoPos=="diag")drawIcon(cx,k,fx+fw-isz*.1,fy+fh-isz*.1,isz,c,0.25);
     if(S.icoPos=="top")drawIcon(cx,k,CW/2,by+pad*.8+isz*.5,isz,c,0);
     if(S.icoPos=="ends"){const cy=by+bh/2;drawIcon(cx,k,bx+pad*.6+isz*.5,cy,isz,c,-0.2);drawIcon(cx,k,bx+bw-pad*.6-isz*.5,cy,isz,c,0.2)}}
-  $("out").src=cv.toDataURL("image/png");
+
 }
 sync();go();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
