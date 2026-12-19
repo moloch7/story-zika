@@ -44,14 +44,55 @@
     var p = kind === 'z.' ? pipe(body, DecompressionStream, 'gzip') : Promise.resolve(body);
     return p.then(function (bytes) { return JSON.parse(new TextDecoder().decode(bytes)); });
   }
+  // 合併：兩邊都保留。清單會合在一起（重複的只留一份），設定以搬來的為準。
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function idOf(x) { return x && typeof x === 'object' ? (x.key || x.id || x.t || JSON.stringify(x)) : JSON.stringify(x); }
+  function merge(cur, inc) {
+    if (Array.isArray(cur) && Array.isArray(inc)) {
+      var seen = {}, out = [];
+      inc.concat(cur).forEach(function (x) { var k = idOf(x); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+      if (out.length && out.every(function (x) { return x && typeof x.t === 'number'; })) out.sort(function (a, b) { return b.t - a.t; });
+      return out;
+    }
+    if (cur && inc && typeof cur === 'object' && typeof inc === 'object' && !Array.isArray(cur) && !Array.isArray(inc)) {
+      var o = {};
+      Object.keys(cur).forEach(function (k) { o[k] = cur[k]; });
+      Object.keys(inc).forEach(function (k) { o[k] = k in cur ? merge(cur[k], inc[k]) : inc[k]; });
+      return o;
+    }
+    return inc === undefined ? cur : inc;
+  }
+  function setSafe(k, v) {
+    try { localStorage.setItem(k, v); return true; }
+    catch (e) { return false; }
+  }
   function importCode(code) {
     return unpack(code).then(function (data) {
       var ks = Object.keys(data).filter(function (k) { return KEYS.indexOf(k) >= 0; });
       if (!ks.length) throw new Error('empty');
-      if (hadData && !confirm('這裡已經有資料了。\n要用舊網址的資料取代嗎？')) return false;
-      ks.forEach(function (k) { localStorage.setItem(k, data[k]); });
+      // 先把這裡原本的資料備份起來，出錯可以還原
+      var backup = {}, stamp = new Date().toLocaleString('zh-TW');
+      KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) backup[k] = v; });
+      if (Object.keys(backup).length) {
+        if (!confirm('這裡已經有資料了。\n按「確定」會把兩邊合併（原本的作品都會保留，也會先自動備份一份）。\n按「取消」就不搬。')) return false;
+        localStorage.setItem('move-backup', JSON.stringify({ when: stamp, data: backup }));
+      }
+      ks.forEach(function (k) {
+        var v = data[k];
+        if (backup[k] != null) {
+          try { v = JSON.stringify(merge(JSON.parse(backup[k]), JSON.parse(data[k]))); } catch (e) { v = data[k]; }
+        }
+        if (!setSafe(k, v)) throw new Error('full');
+      });
       return true;
     });
+  }
+  function restoreBackup() {
+    var b; try { b = JSON.parse(localStorage.getItem('move-backup') || 'null'); } catch (e) {}
+    if (!b) { alert('沒有找到備份。'); return; }
+    if (!confirm('要還原成 ' + b.when + ' 搬家前的樣子嗎？')) return;
+    KEYS.forEach(function (k) { if (k in b.data) localStorage.setItem(k, b.data[k]); else localStorage.removeItem(k); });
+    alert('已還原！'); location.reload();
   }
 
   // ---------- 小橫條 ----------
@@ -122,11 +163,12 @@
   if (m && !isOld) {
     history.replaceState(null, '', location.pathname + location.search);
     importCode(m[1]).then(function (ok) { if (ok) { alert('搬家完成！你的資料已經在新網址了。'); location.reload(); } })
-      .catch(function () { alert('搬家資料讀取失敗，請回舊網址再按一次。'); });
+      .catch(function (e) { alert(e && e.message === 'full' ? '手機空間不夠，沒辦法全部搬過來。原本的資料已經備份，可以用 #restore 還原。' : '搬家資料讀取失敗，請回舊網址再按一次。'); });
     return;
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (isOld) showOld();
+    else if (/#restore\b/.test(location.hash)) restoreBackup();
     else if (/#import\b/.test(location.hash)) showNew();   // 新網址已有舊資料時，用 #import 也能叫出匯入
     else if (!hadData && !localStorage.getItem(DISMISS)) showNew();
   });
