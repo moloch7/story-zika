@@ -81,7 +81,7 @@
         a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
         a.download = NAME + '-搬家檔.txt';
         document.body.appendChild(a); a.click(); a.remove();
-        msg.innerHTML = '資料比較多，已改成下載「搬家檔」。<br>請到新網址按「選擇搬家檔」選它：<br><a href="' + TO + '" style="color:#ffd36b">' + TO + '</a>';
+        msg.innerHTML = '資料比較多，已改成下載「搬家檔」。<br>請按這裡打開新網址，再按「選擇搬家檔」選它：<br><a href="' + TO + '#import" style="color:#ffd36b">' + TO + '</a>';
       });
     };
     el.querySelector('[data-m=copy]').onclick = function () {
@@ -127,6 +127,7 @@
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (isOld) showOld();
+    else if (/#import\b/.test(location.hash)) showNew();   // 新網址已有舊資料時，用 #import 也能叫出匯入
     else if (!hadData && !localStorage.getItem(DISMISS)) showNew();
   });
 })();
