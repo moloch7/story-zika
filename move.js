@@ -1,4 +1,4 @@
-/* 搬家小幫手：把舊網址（github.io）存在手機裡的資料，搬到新網址（netlify.app）。
+/* 搬家小幫手：把舊網址（github.io、netlify.app）存在手機裡的資料，搬到新網址（pages.dev）。
    用法：<script src="./move.js" data-keys="鍵1,鍵2" data-to="新網址" data-name="App 名稱"></script>
    要放在主程式之前。 */
 (function () {
@@ -7,7 +7,7 @@
   var TO = me.getAttribute('data-to');
   var NAME = me.getAttribute('data-name') || '這個 App';
   var DISMISS = 'move-helper-dismissed';
-  var isOld = /github\.io$/.test(location.hostname) || /[?&]movetest\b/.test(location.search);
+  var isOld = /(github\.io|netlify\.app)$/.test(location.hostname) || /[?&]movetest\b/.test(location.search);
 
   function hasData() {
     try { return KEYS.some(function (k) { return localStorage.getItem(k) != null; }); } catch (e) { return false; }
