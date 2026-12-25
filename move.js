@@ -74,15 +74,16 @@
       var backup = {}, stamp = new Date().toLocaleString('zh-TW');
       KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) backup[k] = v; });
       if (Object.keys(backup).length) {
-        if (!confirm('這裡已經有資料了。\n按「確定」會把兩邊合併（原本的作品都會保留，也會先自動備份一份）。\n按「取消」就不搬。')) return false;
+        if (backup['storycard-works'] || backup['storycard-favs']) if (!confirm('這裡已經有資料了。\n按「確定」會把兩邊合併（原本的作品都會保留，也會先自動備份一份）。\n按「取消」就不搬。')) return false;
         localStorage.setItem('move-backup', JSON.stringify({ when: stamp, data: backup }));
       }
+      window.__moving = true;
       ks.forEach(function (k) {
         var v = data[k];
         if (backup[k] != null) {
           try { v = JSON.stringify(merge(JSON.parse(backup[k]), JSON.parse(data[k]))); } catch (e) { v = data[k]; }
         }
-        if (!setSafe(k, v)) throw new Error('full');
+        if (!setSafe(k, v)) { KEYS.forEach(function (x) { if (x in backup) setSafe(x, backup[x]); }); window.__moving = false; throw new Error('full'); }
       });
       return true;
     });
@@ -91,6 +92,7 @@
     var b; try { b = JSON.parse(localStorage.getItem('move-backup') || 'null'); } catch (e) {}
     if (!b) { alert('沒有找到備份。'); return; }
     if (!confirm('要還原成 ' + b.when + ' 搬家前的樣子嗎？')) return;
+    window.__moving = true;
     KEYS.forEach(function (k) { if (k in b.data) localStorage.setItem(k, b.data[k]); else localStorage.removeItem(k); });
     alert('已還原！'); location.reload();
   }
@@ -135,7 +137,8 @@
   }
 
   function showNew() {
-    var el = bar('<b>從舊網址搬資料過來？</b><br>如果你之前在舊網址用過，可以把資料搬過來。' +
+    if (showNew.el) showNew.el.remove();
+    var el = showNew.el = bar('<b>從舊網址搬資料過來？</b><br>如果你之前在舊網址用過，可以把資料搬過來。' +
       '<div><button data-m="paste" style="' + btn + 'background:#ffd36b;color:#2b3a55">貼上搬家碼</button>' +
       '<button data-m="file" style="' + btn + 'background:#ffd36b;color:#2b3a55">選擇搬家檔</button>' +
       '<button data-m="no" style="' + btn + 'background:rgba(255,255,255,.16);color:#fff">不用了</button></div>');
@@ -158,18 +161,20 @@
     };
   }
 
+  window.moveIn = showNew;
+
   // ---------- 啟動 ----------
   var m = location.hash.match(/#move=([^&]+)/);
   if (m && !isOld) {
     history.replaceState(null, '', location.pathname + location.search);
     importCode(m[1]).then(function (ok) { if (ok) { alert('搬家完成！你的資料已經在新網址了。'); location.reload(); } })
-      .catch(function (e) { alert(e && e.message === 'full' ? '手機空間不夠，沒辦法全部搬過來。原本的資料已經備份，可以用 #restore 還原。' : '搬家資料讀取失敗，請回舊網址再按一次。'); });
+      .catch(function (e) { alert(e && e.message === 'full' ? '手機空間不夠，沒辦法全部搬過來。這裡原本的作品都還在，沒有被改掉。' : '搬家資料讀取失敗，請回舊網址再按一次。'); });
     return;
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (isOld) showOld();
     else if (/#restore\b/.test(location.hash)) restoreBackup();
     else if (/#import\b/.test(location.hash)) showNew();   // 新網址已有舊資料時，用 #import 也能叫出匯入
-    else if (!hadData && !localStorage.getItem(DISMISS)) showNew();
+    // 第一次來的朋友不會看到這個橫條；要搬的人按頁面最下面的「從舊網址搬作品過來」
   });
 })();
